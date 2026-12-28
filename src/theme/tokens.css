@@ -73,6 +73,7 @@
 /* Hercules: five phosphor greens on black. Colour is replaced by brightness + line style. */
 [data-theme='hercules'] {
   color-scheme: dark;
+  accent-color: #8cffa6; /* green radio buttons, checkboxes and sliders */
   --g0: #040904;  /* screen */
   --g1: #0f3319;  /* faint: grid, modern roads */
   --g2: #2c9a4c;  /* dim: contours, secondary text */
@@ -109,7 +110,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-display);
+  font-family: var(--font-display), sans-serif;
   font-size: var(--fs-body);
 }
 
@@ -120,8 +121,8 @@ body {
   text-transform: uppercase;
   color: var(--muted);
 }
-.read { font-family: var(--font-read); font-size: var(--fs-read); line-height: var(--lh-read); max-width: var(--measure); }
-.data { font-family: var(--font-data); }
+.read { font-family: var(--font-read), serif; font-size: var(--fs-read); line-height: var(--lh-read); max-width: var(--measure); }
+.data { font-family: var(--font-data), monospace; }
 
 /* Evidence badges: attested / inferred / hypothetical (never colour alone) */
 .ev { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: var(--radius-pill); font-size: 12.5px; font-weight: 600; white-space: nowrap; }

@@ -18,8 +18,6 @@ import type { Theme } from '../../theme/useTheme';
 interface OverlayGroupConfig {
   /** Group label shown in the layer control, e.g. "Aerial Photos (Ruhr, Germany)". */
   groupName: string;
-  /** When true only one layer in this group can be active at a time (radio buttons). */
-  exclusive?: boolean;
   layers: WmsLayerConfig[];
 }
 
@@ -29,8 +27,9 @@ const baseLayerConfigs: (TileLayerConfig | VectorLayerConfig)[] =
 
 /**
  * Grouped overlays: layered on top of whichever base map is active. Each group
- * is exclusive, so e.g. switching between aerial-photo years swaps them out
- * without needing to change the base map underneath. Derived from
+ * shows at most one layer (see `keepOneTickedPerGroup`), so e.g. switching
+ * between aerial-photo years swaps them out without needing to change the base
+ * map underneath. Derived from
  * `layersConfig`, grouping WMS entries by their display label (falling back
  * to the canonical `group` name) and preserving config order.
  */
@@ -50,7 +49,6 @@ const overlayGroups: OverlayGroupConfig[] = (() => {
 
   return groupOrder.map((groupName) => ({
     groupName,
-    exclusive: true,
     layers: layersByGroup.get(groupName) ?? [],
   }));
 })();
@@ -110,6 +108,24 @@ const removeAllLayers = (
 };
 
 /**
+ * Ticking a checkbox unticks the others in its group, so a group behaves like
+ * radio buttons that can also be cleared. Has to run in the capture phase:
+ * the control reads the ticked state in its own click handler on the input.
+ */
+const keepOneTickedPerGroup = (event: Event) => {
+  const clicked = event.target;
+  if (!(clicked instanceof HTMLInputElement) || clicked.type !== 'checkbox' || !clicked.checked)
+    return;
+
+  clicked
+    .closest('.leaflet-control-layers-group')
+    ?.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')
+    .forEach((input) => {
+      input.checked = input === clicked;
+    });
+};
+
+/**
  * Renders a grouped layer control (base maps + collapsible groups of
  * overlays, e.g. historical maps / aerial photos) using the
  * leaflet-groupedlayercontrol plugin. Unlike react-leaflet's own
@@ -131,17 +147,14 @@ const BaseLayers = ({ theme }: { theme?: Theme }) => {
     const { entries: groupedOverlayEntries, defaultLayers: defaultOverlayLayers } =
       buildGroupedOverlayEntries(overlayGroups, theme);
 
-    const exclusiveGroups = overlayGroups
-      .filter((group) => group.exclusive)
-      .map((group) => group.groupName);
-
     const control = L.control.groupedLayers(
       baseLayerEntries,
       groupedOverlayEntries as unknown as Record<string, Record<string, L.LayerGroup>>,
-      { collapsed: true, position: 'topleft', exclusiveGroups }
+      { collapsed: true, position: 'topleft' }
     );
 
     control.addTo(map);
+    control.getContainer()?.addEventListener('click', keepOneTickedPerGroup, true);
     defaultBaseLayer?.addTo(map);
     defaultOverlayLayers.forEach((layer) => layer.addTo(map));
 

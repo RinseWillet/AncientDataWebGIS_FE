@@ -21,6 +21,19 @@
   z-index: var(--z-map);
 }
 
+/* grouped layer control on the SiteInfo / RoadInfo maps; only the opened list is themed, as the
+   closed toggle button is a dark image */
+.leaflet-container .leaflet-control-layers-expanded {
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-display), sans-serif;
+  text-shadow: none;
+}
+
+[data-theme='hercules'] .leaflet-container .leaflet-control-layers-expanded {
+  font-size: 1.3rem;
+}
+
 /* floating info card on the map */
 .infoCard {
   color: black;

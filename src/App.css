@@ -60,6 +60,10 @@ Primary color 4: #B2933F
   --z-fixed: 100;
 }
 
+/* Hercules is monospace throughout, including the text styled with the project font. */
+[data-theme='hercules'] {
+  --project-font-family: var(--font-display);
+}
 
 html {
   font-size: 62.5%;
@@ -119,20 +123,6 @@ ul {
 a {
   color: var(--ink);
   text-decoration: none;
-}
-
-/* These panels are still white in every theme, so their text must stay dark. */
-.layer-panel,
-.map-legend {
-  --ink: var(--font-color-3);
-  color: var(--ink);
-  text-shadow: none;
-}
-
-/* Buttons don't inherit text colour by default: in dark schemes they would turn light on white. */
-.layer-panel button,
-.map-legend button {
-  color: inherit;
 }
 
 h1 {

@@ -2,7 +2,6 @@ import { Link } from 'react-router';
 import './Footer.css';
 import yt from '../../assets/youtube.png';
 import linkedin from '../../assets/linkedin.png';
-import insta from '../../assets/instagram.png';
 
 const Footer = () => {
   return (
@@ -61,11 +60,6 @@ const Footer = () => {
               <a href="https://www.linkedin.com/in/rinse-willet-9b520693/" target="_blank" rel="noreferrer">
                 <p>
                   <img src={linkedin} alt="LinkedIn" />
-                </p>
-              </a>
-              <a href="https://www.instagram.com/rinsedoesarchaeology/" target="_blank" rel="noreferrer">
-                <p>
-                  <img src={insta} alt="Instagram" />
                 </p>
               </a>
             </div>
