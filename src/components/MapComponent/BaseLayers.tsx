@@ -13,6 +13,7 @@ import {
   WmsLayerConfig,
 } from './layersConfig';
 import { buildLayer } from './mapUtils';
+import type { Theme } from '../../theme/useTheme';
 
 interface OverlayGroupConfig {
   /** Group label shown in the layer control, e.g. "Aerial Photos (Ruhr, Germany)". */
@@ -55,12 +56,12 @@ const overlayGroups: OverlayGroupConfig[] = (() => {
 })();
 
 /** Builds the flat base-layer map and picks out the default (checked) layer. */
-const buildBaseLayerEntries = (configs: (TileLayerConfig | VectorLayerConfig)[]) => {
+const buildBaseLayerEntries = (configs: (TileLayerConfig | VectorLayerConfig)[], theme?: Theme) => {
   const entries: Record<string, L.Layer> = {};
   let defaultLayer: L.Layer | undefined;
 
   configs.forEach((config) => {
-    const layer = buildLayer(config);
+    const layer = buildLayer(config, theme);
     entries[config.name] = layer;
     if (config.checked) defaultLayer = layer;
   });
@@ -69,12 +70,12 @@ const buildBaseLayerEntries = (configs: (TileLayerConfig | VectorLayerConfig)[])
 };
 
 /** Builds a single group's layer entries and collects any default (checked) layers. */
-const buildOverlayGroupEntries = (group: OverlayGroupConfig) => {
+const buildOverlayGroupEntries = (group: OverlayGroupConfig, theme?: Theme) => {
   const entries: Record<string, L.Layer> = {};
   const defaultLayers: L.Layer[] = [];
 
   group.layers.forEach((config) => {
-    const layer = buildLayer(config);
+    const layer = buildLayer(config, theme);
     entries[config.name] = layer;
     if (config.checked) defaultLayers.push(layer);
   });
@@ -83,12 +84,12 @@ const buildOverlayGroupEntries = (group: OverlayGroupConfig) => {
 };
 
 /** Builds the grouped overlay map and collects all default (checked) layers across groups. */
-const buildGroupedOverlayEntries = (groups: OverlayGroupConfig[]) => {
+const buildGroupedOverlayEntries = (groups: OverlayGroupConfig[], theme?: Theme) => {
   const entries: Record<string, Record<string, L.Layer>> = {};
   const defaultLayers: L.Layer[] = [];
 
   groups.forEach((group) => {
-    const groupResult = buildOverlayGroupEntries(group);
+    const groupResult = buildOverlayGroupEntries(group, theme);
     entries[group.groupName] = groupResult.entries;
     defaultLayers.push(...groupResult.defaultLayers);
   });
@@ -115,14 +116,20 @@ const removeAllLayers = (
  * LayersControl, this supports nested groups and lets overlay groups stack
  * on top of whichever base map is selected instead of replacing it.
  */
-const BaseLayers = () => {
+const BaseLayers = ({ theme }: { theme?: Theme }) => {
   const map = useMap();
 
+  // `theme` in the dependency array means a theme change tears down the whole control and every
+  // layer (cleanup below) and rebuilds them from scratch - the vector base layer's MapLibre
+  // instance is created once from its style URL (`buildLayer`), so this remove+re-add is what
+  // actually picks up the new per-theme basemap style (E5-3), not a mutation of a live instance.
   useEffect(() => {
-    const { entries: baseLayerEntries, defaultLayer: defaultBaseLayer } =
-      buildBaseLayerEntries(baseLayerConfigs);
+    const { entries: baseLayerEntries, defaultLayer: defaultBaseLayer } = buildBaseLayerEntries(
+      baseLayerConfigs,
+      theme
+    );
     const { entries: groupedOverlayEntries, defaultLayers: defaultOverlayLayers } =
-      buildGroupedOverlayEntries(overlayGroups);
+      buildGroupedOverlayEntries(overlayGroups, theme);
 
     const exclusiveGroups = overlayGroups
       .filter((group) => group.exclusive)
@@ -142,7 +149,7 @@ const BaseLayers = () => {
       control.remove();
       removeAllLayers(map, baseLayerEntries, groupedOverlayEntries);
     };
-  }, [map]);
+  }, [map, theme]);
 
   return null;
 };
@@ -152,15 +159,23 @@ const BaseLayers = () => {
  * imperatively via `buildLayer`, for pages with no layer-control chrome
  * (e.g. the Home page preview map).
  */
-export const FixedBaseLayer = ({ config }: { config: TileLayerConfig | VectorLayerConfig }) => {
+export const FixedBaseLayer = ({
+  config,
+  theme,
+}: {
+  config: TileLayerConfig | VectorLayerConfig;
+  theme?: Theme;
+}) => {
   const map = useMap();
 
+  // `theme` in the dependency array rebuilds the layer (remove + re-add) on theme change - see
+  // the same note in `BaseLayers` above.
   useEffect(() => {
-    const layer = buildLayer(config).addTo(map);
+    const layer = buildLayer(config, theme).addTo(map);
     return () => {
       map.removeLayer(layer);
     };
-  }, [map, config]);
+  }, [map, config, theme]);
 
   return null;
 };

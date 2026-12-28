@@ -1,7 +1,41 @@
 import { cleanup, render, screen, fireEvent } from '@testing-library/react';
 import { describe, it, expect, afterEach, vi } from 'vitest';
 import MapLegend from './MapLegend';
-import { demColorRamp } from './demColorRamp';
+import { demColorRampFor, demStyleFor } from './demColorRamp';
+import type { Theme } from '../../theme/useTheme';
+
+describe('demStyleFor', () => {
+  it.each<[Theme, string]>([
+    ['day', 'dem-elevation-ramp'],
+    ['night', 'dem-elevation-ramp-night'],
+    ['hercules', 'dem-elevation-ramp-hercules'],
+  ])('names the %s GeoServer style', (theme, style) => {
+    expect(demStyleFor(theme)).toBe(style);
+  });
+});
+
+describe('MapLegend elevation ramp per theme', () => {
+  afterEach(() => cleanup());
+
+  const elevationSwatches = () =>
+    screen.getByText('Elevation').closest('section')!.querySelectorAll('.map-legend__color-swatch');
+
+  it.each<Theme>(['day', 'night', 'hercules'])('shows the %s ramp colours', (theme) => {
+    render(<MapLegend activeDemLayerName="Test DEM" theme={theme} />);
+
+    const rendered = elevationSwatches();
+    expect(rendered).toHaveLength(demColorRampFor(theme).length);
+    demColorRampFor(theme).forEach((stop, index) => {
+      expect(rendered[index]).toHaveStyle({ backgroundColor: stop.color });
+    });
+  });
+
+  it('shows no ramp in any theme while no DEM layer is visible', () => {
+    render(<MapLegend theme="night" />);
+
+    expect(screen.queryByText('Elevation')).not.toBeInTheDocument();
+  });
+});
 
 describe('MapLegend selection behavior', () => {
   afterEach(() => {
@@ -67,7 +101,7 @@ describe('MapLegend', () => {
     );
 
     expect(screen.getByText('Elevation')).toBeInTheDocument();
-    demColorRamp.forEach((stop) => {
+    demColorRampFor('day').forEach((stop) => {
       expect(screen.getByText(stop.label)).toBeInTheDocument();
     });
     expect(screen.getByText('Test DEM — Test Attribution')).toBeInTheDocument();

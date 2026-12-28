@@ -6,6 +6,7 @@ import NavbarHook from './components/NavBarHook/NavbarHook';
 import Footer from './components/Footer/Footer';
 import AdminRoute from './components/Routes/AdminRoute';
 import { useTheme } from './theme/useTheme';
+import { ThemeContext } from './theme/ThemeContext';
 
 const About = lazy(() => import('./pages/About'));
 const Atlas = lazy(() => import('./pages/Atlas'));
@@ -28,34 +29,36 @@ const App = () => {
     <div className="App">
       <NavbarHook theme={theme} onToggleNight={toggleNight} onToggleHercules={toggleHercules} />
 
-      <Suspense fallback={<div className="pagebox">Loading...</div>}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/home" element={<Home />} />
-          <Route path="/news" element={<News />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/book/:slug" element={<BookChapter />} />
-          <Route path="/login" element={<LoginRegister />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/atlas" element={<Atlas />} />
-          <Route path="/atlas/:id?" element={<Atlas />} />
-          <Route path="/datalist" element={<DataList />} />
-          <Route path="/datalist/roadinfo/:id?" element={<RoadInfo />} />
-          <Route path="/datalist/siteinfo/:id?" element={<SiteInfo />} />
-          <Route path="/suggestions/new" element={<SuggestChange />} />
+      <ThemeContext.Provider value={theme}>
+        <Suspense fallback={<div className="pagebox">Loading...</div>}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/home" element={<Home />} />
+            <Route path="/news" element={<News />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/book/:slug" element={<BookChapter />} />
+            <Route path="/login" element={<LoginRegister />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/atlas" element={<Atlas />} />
+            <Route path="/atlas/:id?" element={<Atlas />} />
+            <Route path="/datalist" element={<DataList />} />
+            <Route path="/datalist/roadinfo/:id?" element={<RoadInfo />} />
+            <Route path="/datalist/siteinfo/:id?" element={<SiteInfo />} />
+            <Route path="/suggestions/new" element={<SuggestChange />} />
 
-          <Route
-            path="/admin-panel"
-            element={
-              <AdminRoute>
-                <AdminPanel />
-              </AdminRoute>
-            }
-          />
+            <Route
+              path="/admin-panel"
+              element={
+                <AdminRoute>
+                  <AdminPanel />
+                </AdminRoute>
+              }
+            />
 
-          <Route path="*" element={<NoPage />} />
-        </Routes>
-      </Suspense>
+            <Route path="*" element={<NoPage />} />
+          </Routes>
+        </Suspense>
+      </ThemeContext.Provider>
 
       <Footer />
     </div>

@@ -1,23 +1,70 @@
+import type { Theme } from '../../theme/useTheme';
+
 export interface DemColorRampStop {
   color: string;
   quantity: number;
   label: string;
 }
 
-/**
- * Hand-kept TS mirror of the 8 <ColorMapEntry> stops in
- * `docs/features/dem-elevation-ramp.sld` (the shared GeoServer style applied to every
- * DEM-category raster layer, -25m to 155m). Static/curated like `roadStyleEntries`
- * (utils/roadTypes.ts) and `siteTypeEntries` (utils/siteTypesConfig.ts) - keep in sync
- * by hand if the .sld ramp ever changes.
- */
-export const demColorRamp: DemColorRampStop[] = [
-  { color: '#2c1a4d', quantity: -25, label: '-25m (mining district low)' },
-  { color: '#3a6ea5', quantity: 0, label: '0m' },
-  { color: '#7fb069', quantity: 25, label: '25m' },
-  { color: '#c9d16b', quantity: 50, label: '50m' },
-  { color: '#e8b84b', quantity: 75, label: '75m' },
-  { color: '#c9772e', quantity: 100, label: '100m' },
-  { color: '#8b4a2b', quantity: 125, label: '125m' },
-  { color: '#f2f2f2', quantity: 155, label: '155m+ (moraine crests)' },
+const labels: [number, string][] = [
+  [-25, '-25m (mining district low)'],
+  [0, '0m'],
+  [25, '25m'],
+  [50, '50m'],
+  [75, '75m'],
+  [100, '100m'],
+  [125, '125m'],
+  [155, '155m+ (moraine crests)'],
 ];
+
+const build = (colors: string[]): DemColorRampStop[] =>
+  labels.map(([quantity, label], i) => ({ color: colors[i], quantity, label }));
+
+/**
+ * DEM elevation ramps for the legend: hand-kept TS mirror of the 8 <ColorMapEntry> stops in the
+ * three `docs/redesign/dem/dem-elevation-ramp*.sld` GeoServer styles. Keep in sync by hand if an
+ * .sld ramp ever changes.
+ */
+const demColorRamps: Record<Theme, DemColorRampStop[]> = {
+  day: build([
+    '#1F2E3A',
+    '#3F5E68',
+    '#6F8C7E',
+    '#97A67E',
+    '#B3B07A',
+    '#D4B872',
+    '#E4D29E',
+    '#F4EBD2',
+  ]),
+  night: build([
+    '#0B1016',
+    '#1C2A38',
+    '#2E4250',
+    '#465A55',
+    '#66704F',
+    '#8C7D4E',
+    '#B39B66',
+    '#D8C79C',
+  ]),
+  hercules: build([
+    '#040904',
+    '#08180C',
+    '#0F3319',
+    '#1A5A2C',
+    '#2C9A4C',
+    '#3DD068',
+    '#8CFFA6',
+    '#D2FFDC',
+  ]),
+};
+
+const demStyles: Record<Theme, string> = {
+  day: 'dem-elevation-ramp',
+  night: 'dem-elevation-ramp-night',
+  hercules: 'dem-elevation-ramp-hercules',
+};
+
+export const demColorRampFor = (theme: Theme): DemColorRampStop[] => demColorRamps[theme];
+
+/** GeoServer style name per theme, passed as the WMS `styles` param. */
+export const demStyleFor = (theme: Theme): string => demStyles[theme];

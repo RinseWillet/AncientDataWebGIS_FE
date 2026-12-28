@@ -1,4 +1,5 @@
 import { RasterBounds, RasterZoom } from '../../types/raster';
+import type { Theme } from '../../theme/useTheme';
 
 /**
  * Single source of truth for every selectable map layer. Consumed by
@@ -46,6 +47,18 @@ export interface WmsLayerConfig extends LayerConfigBase {
 }
 
 export type LayerConfig = TileLayerConfig | VectorLayerConfig | WmsLayerConfig;
+
+/**
+ * Per-theme MapLibre style URL for the vector base layer (E5-3), copied verbatim from
+ * `docs/redesign/basemap/ancientdata-{day,night,hercules}.json` into `public/basemaps/`.
+ *
+ * The Hercules style's `contours` source (`__CONTOURS_TILE_URL__` placeholder) and `hatch`
+ * fill-pattern image don't exist yet - that's E17-12's job
+ * (`docs/redesign/hercules/contours-and-hatching.md`). Until then, MapLibre renders just those
+ * specific layers as empty (failed tile/image load) rather than erroring the whole map - confirmed
+ * by toggling Hercules locally and checking the console for only the expected tile/image warnings.
+ */
+export const styleUrlFor = (theme: Theme): string => `/basemaps/ancientdata-${theme}.json`;
 
 /** Base layers: mutually exclusive raster or vector tiles that fill the whole map. */
 export const isBaseLayerConfig = (
