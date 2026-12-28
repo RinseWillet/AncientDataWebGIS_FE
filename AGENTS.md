@@ -64,6 +64,15 @@ Adding, renaming, or restyling a type means touching only the relevant file; eve
 - Match Prettier formatting (`.prettierrc.json` / `.editorconfig`); never reformat unrelated files.
 - All text (docs, comments, agent output) in English.
 
+## Workflow & Code Quality Rules
+
+- The user does all committing and pushing: never `git commit`, `git push`, or create/merge PRs.
+- Changes go on a branch, never directly on `main`. If on `main`, stop, ask the user for a branch name, then create that branch.
+- Do not assume: ask the user, and interview them when requirements are unclear.
+- Unit tests cover at least the happy and unhappy paths.
+- Avoid redundant code; write methods and functions to be reusable.
+- Apply Clean Code principles wherever possible, within the scope of the requested change.
+
 ## Quick Commands
 
 | Task | Command |
