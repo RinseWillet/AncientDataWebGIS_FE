@@ -9,6 +9,7 @@ import 'leaflet-draw/dist/leaflet.draw.css';
 import './MapComponent.css';
 import { PhotoMarker } from './MapContent';
 import { QueryItem, SearchItem } from './mapTypes';
+import { computeResizePadding } from './mapUtils';
 
 const position: [number, number] = [51.8, 5.8];
 
@@ -82,7 +83,7 @@ const MapComponent = ({
     const featureGroup = L.featureGroup(visibleMarkers).getBounds();
 
     const handleResize = () => {
-      map.fitBounds(featureGroup, { paddingTopLeft: [300, 10] });
+      map.fitBounds(featureGroup, { paddingTopLeft: computeResizePadding(map.getSize().x) });
     };
 
     handleResize();

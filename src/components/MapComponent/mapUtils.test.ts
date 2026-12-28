@@ -1,6 +1,11 @@
 import L from 'leaflet';
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { boundsIntersectViewport, effectiveViewportBounds, viewportCoveragePercent } from './mapUtils';
+import {
+  boundsIntersectViewport,
+  computeResizePadding,
+  effectiveViewportBounds,
+  viewportCoveragePercent,
+} from './mapUtils';
 import { styleUrlFor } from './layersConfig';
 
 const swalmenBounds = { south: 51.14, west: 5.97, north: 51.35, east: 6.41 };
@@ -14,6 +19,34 @@ describe('styleUrlFor', () => {
     vi.stubEnv('BASE_URL', basePath);
 
     expect(styleUrlFor('night')).toBe(`${basePath}basemaps/ancientdata-night.json`);
+  });
+});
+
+describe('computeResizePadding', () => {
+  const mapOfWidth = (width: number): L.Map => {
+    const container = document.createElement('div');
+    Object.defineProperty(container, 'clientWidth', { value: width });
+    Object.defineProperty(container, 'clientHeight', { value: 400 });
+    return L.map(container, { center: [51.8, 5.8], zoom: 9 });
+  };
+
+  it('keeps 300px free on a wide map', () => {
+    expect(computeResizePadding(1200)).toEqual([300, 10]);
+  });
+
+  it('lets a map narrower than 300px fit its markers without crashing', () => {
+    const map = mapOfWidth(200);
+
+    map.fitBounds(
+      [
+        [51, 5],
+        [52, 7],
+      ],
+      { paddingTopLeft: computeResizePadding(200), animate: false }
+    );
+
+    expect(Number.isFinite(map.getZoom())).toBe(true);
+    map.remove();
   });
 });
 

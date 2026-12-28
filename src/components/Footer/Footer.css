@@ -56,11 +56,28 @@
   color: var(--on-field);
 }
 
-.sb__footer-links_div p {
+.sb__footer-links_div p,
+.footer__hercules {
   font-size: 1.2rem;
   line-height: 1.8rem;
   margin: 0.2rem 0;
   cursor: pointer;
+}
+
+/* A button that looks like the links around it. */
+.footer__hercules {
+  align-self: flex-start;
+  min-width: 0;
+  min-height: 0;
+  background: none;
+  border: none;
+  color: var(--on-field);
+  font-family: var(--project-font-family), sans-serif;
+  text-align: left;
+}
+
+.footer__hercules[aria-pressed='true'] {
+  text-decoration: underline;
 }
 
 hr {
@@ -117,7 +134,8 @@ hr {
     display: none;
   }
 
-  .sb__footer-links_div p {
+  .sb__footer-links_div p,
+  .footer__hercules {
     font-size: 0.9rem;
     line-height: 1.2rem;
     margin: 0;

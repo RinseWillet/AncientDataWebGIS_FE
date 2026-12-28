@@ -95,6 +95,15 @@ export const computeZoomPadding = (mapWidth: number): ZoomPadding => {
 };
 
 /**
+ * Top-left fitBounds padding for refitting all markers on window resize: 300px, but never more
+ * than half the map. Padding wider than the map makes Leaflet compute a `NaN` zoom and crash.
+ */
+export const computeResizePadding = (mapWidth: number): L.PointTuple => [
+  Math.min(300, mapWidth / 2),
+  10,
+];
+
+/**
  * Whether a raster catalog entry's WGS84 bounds overlap the map's current
  * visible viewport (simple axis-aligned rectangle intersection - the research
  * area doesn't cross the antimeridian, so no wraparound handling is needed).

@@ -60,9 +60,50 @@ Primary color 4: #B2933F
   --z-fixed: 100;
 }
 
-/* Hercules is monospace throughout, including the text styled with the project font. */
+/* Night and Hercules re-point the older palette above at the theme tokens, so that the pages
+   still using it follow along. Day keeps its own values. */
+[data-theme='night'],
+[data-theme='hercules'] {
+  --background-color-1: var(--soft);
+  --background-color-2: var(--card);
+  --background-color-hover: var(--soft);
+  --font-color-3: var(--ink);
+  --font-color-3-accent: var(--ink);
+  --box-color-1: var(--rule);
+  --box-color-2: var(--rule);
+}
+
+/* Hercules is monospace throughout, including the text styled with the project font, and
+   knows only shades of green. */
 [data-theme='hercules'] {
   --project-font-family: var(--font-display);
+  --background-color-hover: var(--g1);
+  --font-color-3-accent: var(--g5);
+  --accent-color: var(--g4);
+  --accent-color-2: var(--g4);
+}
+
+/* Browsers don't pass the page font on to buttons and form fields. */
+[data-theme='hercules'] :is(button, input, select, textarea) {
+  font-family: var(--font-display), monospace;
+}
+
+[data-theme='hercules'] :is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) {
+  background: var(--g0);
+  color: var(--g4);
+  border: 1px solid var(--g2);
+}
+
+/* Buttons filled with the accent colour read as inverse video. */
+[data-theme='hercules'] :is(.info-btn, .pagination button, .login-form button, .home-map-preview-cta) {
+  color: var(--g0);
+}
+
+/* The terminal font runs small. */
+[data-theme='hercules'] :is(.back-btn, .map-btn) {
+  font-size: 1.6rem;
+  padding: 0 1rem;
+  width: auto;
 }
 
 html {

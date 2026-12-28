@@ -128,8 +128,8 @@ section.dashboard-intro {
 .kpi-card--length { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
 /* ── chart cards ─────────────────────────────────────── */
 .chart-card {
-  background: white;
-  border: 1px solid #e0e0e0;
+  background: var(--card);
+  border: 1px solid var(--rule);
   border-radius: 8px;
   padding: 1.5rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -141,7 +141,7 @@ section.dashboard-intro {
   font-size: 1.4rem;
   font-weight: 600;
   margin: 0 0 1rem;
-  color: #333;
+  color: var(--ink);
   line-height: 1.4;
 }
 /* chart-frame carries the explicit height that ResponsiveContainer
@@ -226,8 +226,8 @@ section.dashboard-intro {
 }
 /* ── Roads explanation text block ──────────────────── */
 .roads-explanation {
-  background: white;
-  border: 1px solid #e0e0e0;
+  background: var(--card);
+  border: 1px solid var(--rule);
   border-radius: 8px;
   padding: 1.5rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -237,14 +237,14 @@ section.dashboard-intro {
   font-size: 1.4rem;
   font-weight: 600;
   margin: 0 0 1rem;
-  color: #333;
+  color: var(--ink);
   line-height: 1.4;
 }
 .roads-explanation p {
   font-size: 1.2rem;
   line-height: 1.6;
   margin: 0 0 1rem;
-  color: #666;
+  color: var(--muted);
 }
 .roads-explanation p:last-child {
   margin-bottom: 0;
@@ -442,6 +442,47 @@ section.dashboard-intro {
   .chart-frame {
     height: 180px;
   }
+}
+/* ── Night and Hercules ──────────────────────────────── */
+:is([data-theme='night'], [data-theme='hercules']) :is(.dashboard-error, .dashboard-empty) {
+  background-color: var(--card);
+  border-color: var(--rule);
+}
+:is([data-theme='night'], [data-theme='hercules']) :is(.skeleton-block, .skeleton-line) {
+  background: var(--soft);
+  border: 1px solid var(--rule);
+}
+:is([data-theme='night'], [data-theme='hercules']) .recharts-tooltip {
+  background-color: var(--card) !important;
+  border-color: var(--rule) !important;
+}
+:is([data-theme='night'], [data-theme='hercules']) :is(.recharts-tooltip-label, .recharts-tooltip-item) {
+  color: var(--ink) !important;
+}
+.recharts-cartesian-axis-tick-value {
+  fill: var(--muted);
+}
+[data-theme='hercules'] .kpi-card {
+  background: var(--card);
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  box-shadow: none;
+}
+[data-theme='hercules'] .kpi-card h3 {
+  color: var(--ink);
+}
+[data-theme='hercules'] .recharts-pie-sector path {
+  stroke: var(--ink);
+}
+/* Labels and ticks would otherwise take the slice pattern or a grey as their colour. */
+[data-theme='hercules'] :is(.recharts-pie-label-text, .recharts-cartesian-axis-tick-value) {
+  fill: var(--ink);
+}
+[data-theme='hercules'] :is(.recharts-cartesian-grid line, .recharts-cartesian-axis line) {
+  stroke: var(--g1);
+}
+[data-theme='hercules'] .recharts-tooltip-cursor {
+  fill: var(--g1);
 }
 /* ── Recharts styling ────────────────────────────────── */
 .recharts-surface {
