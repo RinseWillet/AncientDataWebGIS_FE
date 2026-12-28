@@ -120,20 +120,19 @@
 .map-legend__icon {
   width: 16px;
   height: 16px;
-  object-fit: contain;
   flex-shrink: 0;
 }
 
-.map-legend__swatch {
-  display: inline-block;
-  width: 20px;
-  height: 0;
-  border-top: 3px solid;
-  flex-shrink: 0;
+.map-legend__icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.map-legend__swatch--dashed {
-  border-top-style: dashed;
+.map-legend__road {
+  width: 28px;
+  height: 8px;
+  flex-shrink: 0;
 }
 
 .map-legend__color-swatch {
@@ -148,17 +147,6 @@
   margin: 0.4rem 0 0;
   font-size: 0.72rem;
   color: var(--muted);
-}
-
-/* The map symbols are still black and red in every theme (until E5-4), so give them a light
-   backing where the panel is dark. */
-[data-theme='night'] .map-legend__icon,
-[data-theme='night'] .map-legend__swatch,
-[data-theme='hercules'] .map-legend__icon,
-[data-theme='hercules'] .map-legend__swatch {
-  background: var(--ink);
-  border-radius: 2px;
-  box-shadow: 0 0 0 2px var(--ink);
 }
 
 @media screen and (max-width: 600px) {

@@ -24,6 +24,9 @@
   --road-casing: #0a0e13;
   --slab-2: #26313f;     /* contrast slab (night blue) */
   --on-slab-2: #f2e6c9;
+  /* site symbols: fill (or outline) and the thin edge that lifts it off the map */
+  --symbol: var(--red);
+  --symbol-edge: #ffffff;
   /* map chrome */
   --map-bg: #b2ba94;     /* = basemap background, avoids a flash while tiles load */
   --shadow: 0 8px 24px rgba(10, 14, 19, 0.14);
@@ -66,6 +69,7 @@
   --road-casing: #0b1016;
   --slab-2: #a2ad84;
   --on-slab-2: #0a0e13;
+  --symbol-edge: #f2e6c9;
   --map-bg: #1e2733;
   --shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
@@ -93,6 +97,7 @@
   --road-casing: transparent;
   --slab-2: var(--g4);
   --on-slab-2: var(--g0);
+  --symbol-edge: var(--g0);
   --map-bg: var(--g0);
   --shadow: none;
   --font-display: 'VT323', ui-monospace, monospace;

@@ -1,0 +1,37 @@
+/* Colours of the site symbols on the map and in the legend (see svgIconShapes.ts). The theme
+   tokens do the switching, so nothing has to be rebuilt when the theme changes. */
+.site-symbol {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.site-symbol__solid {
+  fill: var(--symbol);
+  stroke: var(--symbol-edge);
+  stroke-width: 2.5;
+  paint-order: stroke;
+}
+
+.site-symbol__hollow {
+  fill: var(--symbol-edge);
+  stroke: var(--symbol);
+  stroke-width: 2;
+}
+
+.site-symbol__line {
+  fill: none;
+  stroke: var(--symbol);
+}
+
+.site-symbol__edge {
+  fill: none;
+  stroke: var(--symbol-edge);
+}
+
+.site-symbol__cut {
+  fill: var(--symbol-edge);
+}
+
+[data-theme='hercules'] .leaflet-overlay-pane path.road {
+  filter: drop-shadow(0 0 3px rgba(140, 255, 166, 0.7));
+}

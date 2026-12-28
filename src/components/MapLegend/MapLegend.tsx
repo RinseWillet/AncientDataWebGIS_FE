@@ -2,7 +2,9 @@ import { useCallback, useState } from 'react';
 import { useMediaQuery } from 'react-responsive';
 import L from 'leaflet';
 import { siteTypeEntries } from '../../utils/siteTypesConfig';
-import { roadStyleEntries } from '../../utils/roadTypes';
+import { roadTypeEntries, type RoadType } from '../../utils/roadTypes';
+import { roadCasingStyle, roadLineStyle } from '../MapComponent/Styles/roadStyles';
+import '../MapComponent/Styles/mapSymbols.css';
 import { useActiveDemLayer } from './useActiveDemLayer';
 import { demColorRampFor } from './demColorRamp';
 import type { Theme } from '../../theme/useTheme';
@@ -22,6 +24,26 @@ interface MapLegendProps {
   /** Picks the elevation ramp matching the DEM style the map requests. */
   theme?: Theme;
 }
+
+/** A short stretch of road, drawn like on the map: casing below, line on top. */
+const RoadSample = ({ type, theme }: { type: RoadType; theme: Theme }) => (
+  <svg className="map-legend__road" viewBox="0 0 28 8" aria-hidden="true">
+    {[roadCasingStyle(type, theme), roadLineStyle(type, theme)].map((style, index) => (
+      <line
+        key={index}
+        x1="3"
+        y1="4"
+        x2="25"
+        y2="4"
+        stroke={style.color}
+        strokeWidth={style.weight}
+        strokeOpacity={style.opacity}
+        strokeDasharray={style.dashArray as string | undefined}
+        strokeLinecap="round"
+      />
+    ))}
+  </svg>
+);
 
 /**
  * Collapsible key for the Atlas map: every site type icon/label and road
@@ -103,7 +125,12 @@ const MapLegend = ({
           <ul className="map-legend__list">
             {siteTypeEntries.map((entry) => (
               <li className="map-legend__row" key={entry.type}>
-                <img className="map-legend__icon" src={entry.iconUrl} alt="" />
+                {/* Inline rather than an <img>, so the theme can colour it. The markup is our own. */}
+                <span
+                  className="map-legend__icon"
+                  aria-hidden="true"
+                  dangerouslySetInnerHTML={{ __html: entry.svg }}
+                />
                 <span className="map-legend__label">{entry.label}</span>
               </li>
             ))}
@@ -115,15 +142,9 @@ const MapLegend = ({
         <section className="map-legend__section">
           <h4 className="map-legend__section-title">Roads</h4>
           <ul className="map-legend__list">
-            {roadStyleEntries.map((entry) => (
+            {roadTypeEntries.map((entry) => (
               <li className="map-legend__row" key={entry.type}>
-                <span
-                  className={`map-legend__swatch${entry.style.dashArray ? ' map-legend__swatch--dashed' : ''}`}
-                  style={{
-                    borderTopColor: entry.style.color as string,
-                    opacity: entry.style.opacity,
-                  }}
-                />
+                <RoadSample type={entry.type} theme={theme} />
                 <span className="map-legend__label">{entry.label}</span>
               </li>
             ))}
