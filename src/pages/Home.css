@@ -80,7 +80,7 @@
 }
 
 .home-stats-link a {
-  color: var(--font-color-3-accent, #333);
+  color: var(--ink);
   font-weight: 600;
   text-decoration: underline;
 }
@@ -176,7 +176,7 @@
 }
 
 .home-license-note a {
-  color: var(--font-color-3-accent, #333);
+  color: var(--ink);
   font-weight: 600;
   text-decoration: underline;
 }

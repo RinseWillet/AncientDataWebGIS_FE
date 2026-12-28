@@ -20,7 +20,7 @@
 
 .book-toc__part {
   font-size: 1.2rem;
-  color: var(--font-color-3, #333);
+  color: var(--ink);
   margin-top: 1rem;
   margin-bottom: 0.25rem;
   text-transform: uppercase;
@@ -36,7 +36,7 @@
 .book-toc__link {
   display: block;
   padding: 0.25rem 0;
-  color: var(--font-color-3, #333);
+  color: var(--ink);
 }
 
 .book-toc__link--active {
@@ -51,7 +51,7 @@
 }
 
 .book-chapter a {
-  color: var(--font-color-3-accent, #333);
+  color: var(--ink);
   font-weight: 600;
   text-decoration: underline;
 }

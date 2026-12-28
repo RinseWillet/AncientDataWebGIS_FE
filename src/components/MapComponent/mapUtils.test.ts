@@ -1,8 +1,21 @@
 import L from 'leaflet';
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { boundsIntersectViewport, effectiveViewportBounds, viewportCoveragePercent } from './mapUtils';
+import { styleUrlFor } from './layersConfig';
 
 const swalmenBounds = { south: 51.14, west: 5.97, north: 51.35, east: 6.41 };
+
+describe('styleUrlFor', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it.each(['/', '/webGIS/'])('resolves the basemap style under the %s base path', (basePath) => {
+    vi.stubEnv('BASE_URL', basePath);
+
+    expect(styleUrlFor('night')).toBe(`${basePath}basemaps/ancientdata-night.json`);
+  });
+});
 
 describe('boundsIntersectViewport', () => {
   it('returns true when the layer bounds are fully inside the viewport', () => {
