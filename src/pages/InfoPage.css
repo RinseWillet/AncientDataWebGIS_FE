@@ -18,6 +18,13 @@
   width: 40%;
 }
 
+/* The phosphor glow and small terminal type made long record texts hard to read. */
+[data-theme='hercules'] .infopage-card,
+[data-theme='hercules'] .infopage-card p {
+  font-size: var(--fs-body);
+  text-shadow: none;
+}
+
 .infopage-map {
     margin: 1rem;
 }
