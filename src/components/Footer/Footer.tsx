@@ -3,7 +3,12 @@ import './Footer.css';
 import yt from '../../assets/youtube.png';
 import linkedin from '../../assets/linkedin.png';
 
-const Footer = () => {
+interface FooterProps {
+  isHercules: boolean;
+  onToggleHercules: () => void;
+}
+
+const Footer = ({ isHercules, onToggleHercules }: FooterProps) => {
   return (
     <div className="footer">
       <div className="sb__footer">
@@ -48,6 +53,14 @@ const Footer = () => {
               <p>Study in CSS art</p>
             </a>
             <p>Games (under construction)</p>
+            <button
+              type="button"
+              className="footer__hercules"
+              onClick={onToggleHercules}
+              aria-pressed={isHercules}
+            >
+              Hercules terminal (F9)
+            </button>
           </div>
           <div className="sb__footer-links_div">
             <h4>Social Media</h4>

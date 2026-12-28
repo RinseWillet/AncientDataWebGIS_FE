@@ -141,12 +141,12 @@
 
 .home-link-card {
   display: block;
-  background: white;
-  border: 1px solid #e0e0e0;
+  background: var(--card);
+  border: 1px solid var(--rule);
   border-radius: 8px;
   padding: 1.25rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-  color: #333;
+  color: var(--ink);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -158,20 +158,20 @@
 .home-link-card h3 {
   font-size: 1.5rem;
   margin: 0 0 0.4rem;
-  color: #333;
+  color: var(--ink);
 }
 
 .home-link-card p {
   font-size: 1.3rem;
   line-height: 1.5;
-  color: #666;
+  color: var(--muted);
   margin: 0;
 }
 
 /* ── license note ─────────────────────────────────────── */
 .home-license-note {
   font-size: 1.2rem;
-  color: #666;
+  color: var(--muted);
   margin: 0;
 }
 
@@ -179,6 +179,38 @@
   color: var(--ink);
   font-weight: 600;
   text-decoration: underline;
+}
+
+/* ── Night and Hercules ───────────────────────────────── */
+[data-theme='night'] .skeleton-block,
+[data-theme='hercules'] .skeleton-block {
+  background: var(--soft);
+  border: 1px solid var(--rule);
+}
+
+[data-theme='night'] .home-stats-error,
+[data-theme='hercules'] .home-stats-error {
+  color: var(--ink);
+}
+
+[data-theme='hercules'] :is(.home-stat-card, .home-link-card) {
+  background: var(--card);
+  border: 1px solid var(--ink);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+[data-theme='hercules'] .home-stat-card h3 {
+  color: var(--ink);
+}
+
+[data-theme='hercules'] .home-map-preview-frame {
+  border: 1px solid var(--g3);
+  box-shadow: none;
+}
+
+[data-theme='hercules'] .home-map-preview-cta:hover {
+  background-color: var(--g5);
 }
 
 /* ── responsive ───────────────────────────────────────── */

@@ -27,7 +27,7 @@ const App = () => {
 
   return (
     <div className="App">
-      <NavbarHook theme={theme} onToggleNight={toggleNight} onToggleHercules={toggleHercules} />
+      <NavbarHook theme={theme} onToggleNight={toggleNight} />
 
       <ThemeContext.Provider value={theme}>
         <Suspense fallback={<div className="pagebox">Loading...</div>}>
@@ -60,7 +60,7 @@ const App = () => {
         </Suspense>
       </ThemeContext.Provider>
 
-      <Footer />
+      <Footer isHercules={theme === 'hercules'} onToggleHercules={toggleHercules} />
     </div>
   );
 };

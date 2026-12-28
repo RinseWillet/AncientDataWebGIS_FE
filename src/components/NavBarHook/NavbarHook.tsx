@@ -14,10 +14,9 @@ import './NavbarHook.css';
 interface NavbarHookProps {
   theme: Theme;
   onToggleNight: () => void;
-  onToggleHercules: () => void;
 }
 
-const NavbarHook = ({ theme, onToggleNight, onToggleHercules }: NavbarHookProps) => {
+const NavbarHook = ({ theme, onToggleNight }: NavbarHookProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const isMobile = useMediaQuery({ maxWidth: '1150px' });
 
@@ -137,15 +136,6 @@ const NavbarHook = ({ theme, onToggleNight, onToggleHercules }: NavbarHookProps)
             title={isNight ? 'Switch to day theme' : 'Switch to night theme'}
           >
             {isNight ? <IoSunnyOutline /> : <IoMoonOutline />}
-          </button>
-          <button
-            className="nav__theme-btn nav__theme-btn--hercules"
-            onClick={onToggleHercules}
-            aria-pressed={theme === 'hercules'}
-            aria-label="Toggle Hercules mode (F9)"
-            title="Toggle Hercules mode (F9)"
-          >
-            F9
           </button>
         </div>
 

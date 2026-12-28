@@ -144,7 +144,7 @@ const DataList = () => {
                   {headerGroup.headers.map((header) => (
                     <th key={header.id} onClick={header.column.getToggleSortingHandler()}>
                       {flexRender(header.column.columnDef.header, header.getContext())}
-                      {({ asc: ' 🔼', desc: ' 🔽' } as Record<string, string>)[
+                      {({ asc: ' ▲', desc: ' ▼' } as Record<string, string>)[
                         header.column.getIsSorted() as string
                       ] ?? null}
                     </th>

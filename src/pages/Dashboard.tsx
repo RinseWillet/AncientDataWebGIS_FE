@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useState } from 'react';
+import { ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import {
   BarChart,
   Bar,
@@ -15,19 +15,11 @@ import { DashboardSummary } from '../types/dashboard';
 import { dashboardService } from '../services/DashboardService';
 import { siteTypeEntries } from '../utils/siteTypesConfig';
 import { roadTypeEntries } from '../utils/roadTypes';
+import { ThemeContext } from '../theme/ThemeContext';
+import { sliceFill } from '../components/DashboardCharts/chartFills';
+import HerculesPatterns from '../components/DashboardCharts/HerculesPatterns';
+import RoadBar from '../components/DashboardCharts/RoadBar';
 import './Dashboard.css';
-
-// Color palette for charts
-const COLORS = [
-  '#8884d8',
-  '#82ca9d',
-  '#ffc658',
-  '#ff7c7c',
-  '#8dd1e1',
-  '#d084d0',
-  '#82d982',
-  '#ffb347',
-];
 
 // Chart labels are sourced from the shared site/road type registries, keyed by
 // lowercased type since registry keys aren't uniformly lowercase (e.g. `settS`).
@@ -82,6 +74,8 @@ const DashboardPage = ({ busy, children }: { busy?: boolean; children: ReactNode
 );
 
 const Dashboard = () => {
+  const theme = useContext(ThemeContext);
+  const isHercules = theme === 'hercules';
   const [data, setData] = useState<DashboardSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -217,11 +211,13 @@ const Dashboard = () => {
 
   const roadCountData = roads.byType.map((item) => ({
     name: formatTypeLabel(item.type),
+    type: item.type,
     value: item.count,
   }));
 
   const roadLengthData = roads.lengthKmByType.map((item) => ({
     name: formatTypeLabel(item.type),
+    type: item.type,
     lengthKm: item.lengthKm,
   }));
 
@@ -262,6 +258,7 @@ const Dashboard = () => {
 
   return (
     <DashboardPage>
+      {isHercules && <HerculesPatterns />}
       <h1>Research Dashboard</h1>
 
       <div className="dashboard-header-panel">
@@ -324,10 +321,7 @@ const Dashboard = () => {
                       dataKey="value"
                     >
                       {siteCountData.map((entry, index) => (
-                        <Cell
-                          key={`cell-${entry.name}-${index}`}
-                          fill={COLORS[index % COLORS.length]}
-                        />
+                        <Cell key={`cell-${entry.name}-${index}`} fill={sliceFill(theme, index)} />
                       ))}
                     </Pie>
                     <Tooltip
@@ -363,7 +357,7 @@ const Dashboard = () => {
                       {otherSiteTypes.map((entry, index) => (
                         <Cell
                           key={`cell-other-${entry.name}-${index}`}
-                          fill={COLORS[index % COLORS.length]}
+                          fill={sliceFill(theme, index)}
                         />
                       ))}
                     </Pie>
@@ -406,7 +400,12 @@ const Dashboard = () => {
                           return [`${formatNumber(Number(value))} roads`, label];
                         }}
                       />
-                      <Bar dataKey="value" fill="#82ca9d" name="Road Count" />
+                      <Bar
+                        dataKey="value"
+                        fill="#82ca9d"
+                        name="Road Count"
+                        shape={isHercules ? <RoadBar /> : undefined}
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -434,7 +433,12 @@ const Dashboard = () => {
                           return [formatKm(Number(value)), label];
                         }}
                       />
-                      <Bar dataKey="lengthKm" fill="#ffc658" name="Length (km)" />
+                      <Bar
+                        dataKey="lengthKm"
+                        fill="#ffc658"
+                        name="Length (km)"
+                        shape={isHercules ? <RoadBar /> : undefined}
+                      />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
