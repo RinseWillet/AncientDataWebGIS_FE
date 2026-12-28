@@ -32,7 +32,7 @@
   color: var(--on-field);
 }
 
-a {
+.footer a {
   color: var(--on-field);
   text-decoration: none;
 }

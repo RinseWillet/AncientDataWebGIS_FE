@@ -9,14 +9,14 @@
   font-size: 2.4rem;
   font-weight: 700;
   margin-bottom: 1rem;
-  color: var(--font-color-3, #333);
+  color: var(--ink);
   text-align: center;
 }
 /* ── header panel: intro + KPIs ─────────────────────── */
 .dashboard-header-panel {
   margin-bottom: 1.5rem;
   padding: 1rem;
-  background: rgba(255, 255, 255, 0.5);
+  background: color-mix(in srgb, var(--card) 50%, transparent);
   border-radius: 8px;
   display: flex;
   flex-direction: column;
@@ -86,7 +86,7 @@ section.dashboard-intro {
   font-size: 1.8rem;
   font-weight: 700;
   margin: 0 0 1rem;
-  color: var(--font-color-3, #333);
+  color: var(--ink);
   border-bottom: 2px solid var(--background-color-1, #C7B7A3);
   padding-bottom: 0.4rem;
 }

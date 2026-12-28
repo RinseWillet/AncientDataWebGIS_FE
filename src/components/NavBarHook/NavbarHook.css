@@ -195,6 +195,36 @@
   color: var(--red);
 }
 
+/* ── contrast ────────────────────────────────────────── */
+/* The drawer sits on --card, not on the header's --field, so its text follows the page ink. */
+.nav__menu {
+  --on-field: var(--ink);
+}
+
+/* Hercules' accent and header are the same green, so both swap to inverse video there ... */
+[data-theme='hercules'] .header {
+  --red: var(--g0);
+  --paper: var(--g4);
+}
+
+/* ... except in the black drawer, which keeps the normal pair. */
+[data-theme='hercules'] .nav__menu {
+  --red: var(--g4);
+  --paper: var(--g0);
+  border-left: 3px double var(--g3);
+}
+
+/* The map button is accent-filled, so it needs the contrasting text in either place. */
+[data-theme='hercules'] .nav__link.nav__cta {
+  color: var(--paper);
+}
+
+/* Colour alone cannot mark the current link in Hercules. */
+[data-theme='hercules'] .nav__link.active,
+[data-theme='hercules'] .nav__link:hover {
+  text-decoration: underline;
+}
+
 /* ── large-screen tweaks ─────────────────────────────── */
 @media screen and (min-width: 1440px) {
   .nav__list__web {

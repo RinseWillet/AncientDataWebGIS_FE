@@ -58,7 +58,9 @@ export type LayerConfig = TileLayerConfig | VectorLayerConfig | WmsLayerConfig;
  * specific layers as empty (failed tile/image load) rather than erroring the whole map - confirmed
  * by toggling Hercules locally and checking the console for only the expected tile/image warnings.
  */
-export const styleUrlFor = (theme: Theme): string => `/basemaps/ancientdata-${theme}.json`;
+export const styleUrlFor = (theme: Theme): string =>
+  // `BASE_URL` carries the deploy sub-path (`/webGIS/` in production).
+  `${import.meta.env.BASE_URL}basemaps/ancientdata-${theme}.json`;
 
 /** Base layers: mutually exclusive raster or vector tiles that fill the whole map. */
 export const isBaseLayerConfig = (
