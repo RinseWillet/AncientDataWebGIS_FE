@@ -72,6 +72,7 @@ Adding, renaming, or restyling a type means touching only the relevant file; eve
 - Unit tests cover at least the happy and unhappy paths.
 - Avoid redundant code; write methods and functions to be reusable.
 - Apply Clean Code principles wherever possible, within the scope of the requested change.
+- Use the built-in file and IDE tools to read, search, edit and create files. Use the shell only for what they can't do (git, builds, tests, `gh`). Don't write Python or other scripts for simple file operations. If a script is really needed, such as for a bulk data transformation, say why and ask first.
 
 ## Quick Commands
 
