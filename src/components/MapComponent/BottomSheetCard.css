@@ -8,7 +8,7 @@
   width: 40px;
   height: 5px;
   border-radius: 3px;
-  background-color: #ccc;
+  background-color: var(--rule);
 }
 
 @media screen and (max-width: 600px) {
@@ -26,6 +26,8 @@
     padding: 6px 0 10px;
     margin: -15px -15px 4px;
     cursor: grab;
+    background: none;
+    border: none;
     touch-action: none;
     -webkit-tap-highlight-color: transparent;
   }

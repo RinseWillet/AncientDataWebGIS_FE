@@ -1,4 +1,5 @@
-import L, { DivIcon, Icon, PathOptions } from 'leaflet';
+import L, { DivIcon, Icon } from 'leaflet';
+import './mapSymbols.css';
 
 export const highlightedSiteIcon = L.divIcon({
   className: 'highlighted-site-icon',
@@ -34,42 +35,4 @@ export const makeSvgIcon = (svgMarkup: string, canvasPx = 30): DivIcon =>
     iconSize: [canvasPx, canvasPx],
     iconAnchor: [canvasPx / 2, canvasPx / 2],
   });
-
-/** Encodes SVG markup as a data URI usable as a plain `<img src>` - lets
- * `MapLegend.tsx` keep rendering `SiteTypeEntry.iconUrl` via `<img>` unchanged
- * for E16-converted types, without needing to know their icon is now inline
- * SVG rather than a PNG file. */
-export const svgToDataUri = (svgMarkup: string): string =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(svgMarkup)}`;
-
-export const possibleRoad: PathOptions = {
-  color: '#000000',
-  weight: 2.5,
-  opacity: 0.65,
-  dashArray: '2 3',
-};
-
-export const hypotheticalRoute: PathOptions = {
-  color: '#878787',
-  weight: 2,
-  opacity: 1,
-  dashArray: '2 3',
-};
-
-export const road: PathOptions = {
-  color: '#ff0000',
-  weight: 3,
-  opacity: 1.0,
-};
-
-export const histRec: PathOptions = {
-  color: '#006400',
-  weight: 2,
-  opacity: 0.65,
-  dashArray: '2 3',
-};
-
-export const notShowRoad: PathOptions = {
-  opacity: 0,
-};
 

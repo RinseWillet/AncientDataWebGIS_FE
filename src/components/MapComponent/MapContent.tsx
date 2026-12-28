@@ -15,7 +15,7 @@ import { useAutoZoom, useLayerPanelControl, useMarkerHighlight } from './useMapI
 import { QueryItem, SearchItem } from './mapTypes';
 import LayerPanel from '../LayerPanel/LayerPanel';
 import MapLegend from '../MapLegend/MapLegend';
-import { roadStyleDifferentiator } from '../../utils/roadTypes';
+import RoadLayers from './RoadLayers';
 
 export interface PhotoMarker {
   id: number;
@@ -191,19 +191,12 @@ const MapContent = ({
   );
 
   const roadLayer = (
-    <GeoJSON
+    <RoadLayers
       data={roadData as GeoJSON.FeatureCollection}
-      style={(feature) => {
-        const isSelected = String(feature?.properties?.id) === String(selectedRoadId);
-        return isSelected
-          ? { weight: 3, color: 'yellow', zIndex: 20 }
-          : roadStyleDifferentiator(feature?.properties ?? {});
-      }}
-      onEachFeature={(_feature, layer) => {
-        const id = _feature.properties?.id;
-        roadLayersRef.current[id] = layer;
-        if (selectable) layer.on({ click: clickRoad });
-      }}
+      theme={theme}
+      selectedRoadId={selectedRoadId}
+      layersRef={roadLayersRef}
+      onRoadClick={selectable ? clickRoad : undefined}
     />
   );
 

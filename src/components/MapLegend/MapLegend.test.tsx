@@ -37,6 +37,30 @@ describe('MapLegend elevation ramp per theme', () => {
   });
 });
 
+describe('MapLegend symbols', () => {
+  afterEach(() => cleanup());
+
+  const rowOf = (label: string) => screen.getByText(label).closest('li')!;
+
+  it.each<[Theme, string]>([
+    ['day', '#F2E6C9'],
+    ['hercules', '#8CFFA6'],
+  ])('draws the %s road line', (theme, color) => {
+    render(<MapLegend theme={theme} />);
+
+    const [, line] = rowOf('Road').querySelectorAll('line');
+    expect(line).toHaveAttribute('stroke', color);
+  });
+
+  it('shows site symbols solid when certain and outlined when only possible', () => {
+    render(<MapLegend />);
+
+    expect(rowOf('villa').querySelector('.site-symbol__solid')).not.toBeNull();
+    expect(rowOf('possible villa').querySelector('.site-symbol__hollow')).not.toBeNull();
+    expect(rowOf('possible villa').querySelector('.site-symbol__solid')).toBeNull();
+  });
+});
+
 describe('MapLegend selection behavior', () => {
   afterEach(() => {
     cleanup();

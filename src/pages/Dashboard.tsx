@@ -14,7 +14,7 @@ import {
 import { DashboardSummary } from '../types/dashboard';
 import { dashboardService } from '../services/DashboardService';
 import { siteTypeEntries } from '../utils/siteTypesConfig';
-import { roadStyleEntries } from '../utils/roadTypes';
+import { roadTypeEntries } from '../utils/roadTypes';
 import './Dashboard.css';
 
 // Color palette for charts
@@ -35,7 +35,7 @@ const siteLabelByType = new Map(
   siteTypeEntries.map((entry) => [entry.type.toLowerCase(), entry.label])
 );
 const roadLabelByType = new Map(
-  roadStyleEntries.map((entry) => [entry.type.toLowerCase(), entry.label])
+  roadTypeEntries.map((entry) => [entry.type.toLowerCase(), entry.label])
 );
 
 const formatNumber = (value: number): string => new Intl.NumberFormat().format(value);

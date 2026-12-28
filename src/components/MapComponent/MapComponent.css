@@ -36,23 +36,24 @@
 
 /* floating info card on the map */
 .infoCard {
-  color: black;
+  color: var(--ink);
   font-size: 1.6rem;
   font-family: var(--project-font-family), sans-serif;
   position: absolute;
   z-index: 999;
-  border: 2px solid darkgray;
+  border: 2px solid var(--rule);
   opacity: 0.9;
   top: 5px;
   bottom: 5px;
   right: 5px;
   width: 36%;
   max-width: 340px;
-  background: #fff;
+  background: var(--card);
   padding: 15px;
   border-radius: 5px;
   box-shadow: 0 0 10px 10px var(--shadow-color);
   overflow: auto;
+  text-shadow: none;
 }
 
 /* ── tablet ──────────────────────────────────────────── */
