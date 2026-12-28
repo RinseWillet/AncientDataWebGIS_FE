@@ -7,17 +7,21 @@ import L from 'leaflet';
 // BaseLayers, useLayerPanelControl) can hit the Positron vector base layer,
 // so this is mocked globally rather than per test file. The fake still
 // renders a placeholder div into the tile pane so DOM assertions that count
-// base-layer elements keep working.
+// base-layer elements keep working. The requested style URL is exposed as
+// `data-style` so tests can assert which basemap style is in use.
 vi.mock('@maplibre/maplibre-gl-leaflet', () => {
   const MockMaplibreLayer = L.Layer.extend({
     onAdd(map) {
       this._container = L.DomUtil.create('div', 'leaflet-layer maplibre-gl-mock', map.getPane('tilePane'));
+      this._container.dataset.style = this.styleUrl;
     },
     onRemove() {
       L.DomUtil.remove(this._container);
     },
   });
-  return { maplibreGL: () => new MockMaplibreLayer() };
+  return {
+    maplibreGL: ({ style }) => Object.assign(new MockMaplibreLayer(), { styleUrl: style }),
+  };
 });
 
 if (!window.matchMedia) {

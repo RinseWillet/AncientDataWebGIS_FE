@@ -13,6 +13,8 @@ import {
 } from './mapUtils';
 import { rasterService } from '../../services/RasterService';
 import { RasterBounds, RasterLayerCategory, RasterZoom } from '../../types/raster';
+import type { Theme } from '../../theme/useTheme';
+import { demStyleFor } from '../MapLegend/demColorRamp';
 
 type SiteMarkersRef = MutableRefObject<Record<string | number, L.Marker>>;
 type RoadLayersRef = MutableRefObject<Record<string | number, L.Layer>>;
@@ -324,23 +326,30 @@ const turnOffLayersOutOfGate = (
   return changed ? next : layers;
 };
 
-/** Adds/removes/opacity-syncs/z-indexes a toggleable raster layer group's Leaflet tiles to match state. */
+/** Adds/removes/restyles/opacity-syncs/z-indexes a toggleable raster layer group's Leaflet tiles
+ * to match state. `styleFor` returns a layer's GeoServer style, or undefined to keep the server's
+ * default. */
 const syncLayerGroupToMap = (
   map: L.Map,
   layers: PhysicalLayerState[],
   refs: MutableRefObject<Record<string, L.TileLayer.WMS>>,
-  zIndexBase: number
+  zIndexBase: number,
+  styleFor: (layer: PhysicalLayerState) => string | undefined = () => undefined
 ) => {
   layers.forEach((layer) => {
     const existing = refs.current[layer.source];
     if (layer.visible) {
+      const styles = styleFor(layer);
       if (existing) {
         existing.setOpacity(layer.opacity);
+        // Guarded because `setParams` re-requests every tile.
+        if (styles && existing.wmsParams.styles !== styles) existing.setParams({ layers: layer.source, styles });
       } else {
         refs.current[layer.source] = buildPhysicalLayer(
           layer.source,
           layer.opacity,
-          layer.hillshade
+          layer.hillshade,
+          styles
         ).addTo(map);
       }
     } else if (existing) {
@@ -441,7 +450,11 @@ const defaultBaseLayerName = (): string =>
  * Sites/roads/photos visibility is tracked here too, but toggling those is
  * left to the caller (MapContent renders/unmounts its own GeoJSON layers).
  */
-export const useLayerPanelControl = (map: L.Map | null, occludedLeftPx = 0): LayerPanelControl => {
+export const useLayerPanelControl = (
+  map: L.Map | null,
+  occludedLeftPx = 0,
+  theme: Theme = 'day'
+): LayerPanelControl => {
   const [activeBaseLayer, setActiveBaseLayer] = useState<string>(defaultBaseLayerName);
   const [activeHistoricalLayer, setActiveHistoricalLayer] = useState<string | null>(null);
   /** One active layer name per "Aerial Imagery" subgroup (keyed by `aerialSubgroupLabel`),
@@ -467,11 +480,11 @@ export const useLayerPanelControl = (map: L.Map | null, occludedLeftPx = 0): Lay
     if (!map) return;
     const config = findLayerConfig('Topographical', activeBaseLayer);
     if (!config) return;
-    const layer = buildLayer(config).addTo(map);
+    const layer = buildLayer(config, theme).addTo(map);
     return () => {
       map.removeLayer(layer);
     };
-  }, [map, activeBaseLayer]);
+  }, [map, activeBaseLayer, theme]);
 
   useEffect(() => {
     if (!map || !activeHistoricalLayer) return;
@@ -542,8 +555,11 @@ export const useLayerPanelControl = (map: L.Map | null, occludedLeftPx = 0): Lay
   // map sheets are always stacked above Physical/DEM layers.
   useEffect(() => {
     if (!map) return;
-    syncLayerGroupToMap(map, physicalLayers, physicalLayerRefs, 0);
-  }, [map, physicalLayers]);
+    // Only DEM elevation layers have per-theme colour ramps; a hillshade keeps its own style.
+    syncLayerGroupToMap(map, physicalLayers, physicalLayerRefs, 0, (layer) =>
+      layer.hillshade ? undefined : demStyleFor(theme)
+    );
+  }, [map, physicalLayers, theme]);
 
   useEffect(() => {
     if (!map) return;

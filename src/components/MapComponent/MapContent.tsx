@@ -5,7 +5,8 @@ import './MapContent.css';
 import 'leaflet-draw';
 import 'leaflet-draw/dist/leaflet.draw.css';
 import GeometryEditor from '../GeometryEditor/GeometryEditor';
-import { MutableRefObject, useCallback, useRef, useState } from 'react';
+import { MutableRefObject, useCallback, useContext, useRef, useState } from 'react';
+import { ThemeContext } from '../../theme/ThemeContext';
 import BaseLayers, { FixedBaseLayer } from './BaseLayers';
 import { positronBaseLayer } from './layersConfig';
 import { getSiteIcon } from '../../utils/siteTypesConfig';
@@ -62,7 +63,12 @@ const MapContent = ({
   const map = useMap();
   const roadLayersRef: MutableRefObject<Record<string | number, L.Layer>> = useRef({});
   const [panelWidthPx, setPanelWidthPx] = useState(0);
-  const layerPanelControl = useLayerPanelControl(layerPanel ? map : null, layerPanel ? panelWidthPx : 0);
+  const theme = useContext(ThemeContext);
+  const layerPanelControl = useLayerPanelControl(
+    layerPanel ? map : null,
+    layerPanel ? panelWidthPx : 0,
+    theme
+  );
 
   // queryItem drives the "arrived via SiteInfo/RoadInfo" highlight + zoom.
   // focusItem is zoom-only (e.g. after closing back to the plain atlas):
@@ -247,6 +253,7 @@ const MapContent = ({
           activeDemLayerAttribution={activeDemLayer?.attribution ?? null}
           showSites={layerPanelControl.state.overlayVisibility.sites}
           showRoads={layerPanelControl.state.overlayVisibility.roads}
+          theme={theme}
         />
         {layerPanelControl.state.overlayVisibility.sites && siteLayer}
         {layerPanelControl.state.overlayVisibility.roads && roadLayer}
@@ -258,7 +265,7 @@ const MapContent = ({
       <>
         {/* Standalone grouped control: base maps + collapsible overlay groups
             (historical maps / aerial photos) that stack on top of the base map. */}
-        <BaseLayers />
+        <BaseLayers theme={theme} />
 
         <LayersControl position="topleft" collapsed={true}>
           <LayersControl.Overlay checked name="Archaeological Sites">
@@ -283,7 +290,7 @@ const MapContent = ({
         {/* Fixed, non-toggleable base tile + unwrapped overlays: no layer
             control chrome at all (used where selection/basemap picking are
             intentionally disabled, e.g. the Home page preview map). */}
-        <FixedBaseLayer config={positronBaseLayer} />
+        <FixedBaseLayer config={positronBaseLayer} theme={theme} />
         {siteLayer}
         {roadLayer}
         {photoLayer}

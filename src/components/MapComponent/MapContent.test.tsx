@@ -6,6 +6,8 @@ import type { MutableRefObject } from 'react';
 import type L from 'leaflet';
 import { rasterService } from '../../services/RasterService';
 import type { RasterLayer } from '../../types/raster';
+import { ThemeContext } from '../../theme/ThemeContext';
+import type { Theme } from '../../theme/useTheme';
 
 vi.mock('../../services/RasterService', () => ({
   rasterService: { getCatalog: vi.fn() },
@@ -40,25 +42,29 @@ const renderMapContent = (props: Partial<Parameters<typeof MapContent>[0]> = {})
   const setSearchItem = vi.fn();
   const siteMarkersRef: MutableRefObject<Record<string | number, L.Marker>> = { current: {} };
 
-  const result = render(
-    // zoom 12 is >= E3-7's Physical floor of 8, so DEM fixtures are unaffected. jsdom mounts
-    // the map at a 0x0 container size, degenerating `map.getBounds()` to the single point at
-    // the map center - `viewportCoveragePercent`'s zero-area-viewport fallback then treats a
-    // default HISTORICAL_MAP fixture as selectable whenever that center point falls within its
-    // bounds (see `mapUtils.ts`), independent of the zoom level itself.
-    <MapContainer center={[51.8, 5.8]} zoom={12}>
-      <MapContent
-        siteData={siteData}
-        roadData={roadData}
-        setShowInfoCard={setShowInfoCard}
-        setSearchItem={setSearchItem}
-        siteMarkersRef={siteMarkersRef}
-        {...props}
-      />
-    </MapContainer>
+  // zoom 12 is >= E3-7's Physical floor of 8, so DEM fixtures are unaffected. jsdom mounts
+  // the map at a 0x0 container size, degenerating `map.getBounds()` to the single point at
+  // the map center - `viewportCoveragePercent`'s zero-area-viewport fallback then treats a
+  // default HISTORICAL_MAP fixture as selectable whenever that center point falls within its
+  // bounds (see `mapUtils.ts`), independent of the zoom level itself.
+  const tree = (theme: Theme) => (
+    <ThemeContext.Provider value={theme}>
+      <MapContainer center={[51.8, 5.8]} zoom={12}>
+        <MapContent
+          siteData={siteData}
+          roadData={roadData}
+          setShowInfoCard={setShowInfoCard}
+          setSearchItem={setSearchItem}
+          siteMarkersRef={siteMarkersRef}
+          {...props}
+        />
+      </MapContainer>
+    </ThemeContext.Provider>
   );
+  const result = render(tree('day'));
+  const setTheme = (theme: Theme) => result.rerender(tree(theme));
 
-  return { ...result, setShowInfoCard, setSearchItem };
+  return { ...result, setTheme, setShowInfoCard, setSearchItem };
 };
 
 const clickSiteMarker = (container: HTMLElement) => {
@@ -197,5 +203,65 @@ describe('MapContent Physical layers (raster catalog)', () => {
 
     await new Promise((resolve) => setTimeout(resolve, 200));
     expect(queryByText('Elevation')).not.toBeInTheDocument();
+  });
+});
+
+describe('MapContent theming (E5-3)', () => {
+  afterEach(() => cleanup());
+
+  const basemapStyles = (container: HTMLElement) =>
+    Array.from(container.querySelectorAll<HTMLElement>('.maplibre-gl-mock')).map(
+      (element) => element.dataset.style
+    );
+
+  const rasterStyles = (container: HTMLElement) => {
+    const tile = container.querySelector<HTMLImageElement>('.leaflet-tile-pane img[src*="/raster/"]');
+    return tile ? new URL(tile.src, 'http://localhost').searchParams.get('styles') : null;
+  };
+
+  it.each([
+    ['fixed preview map', { showLayerChrome: false }],
+    ['grouped layer control', {}],
+    ['layer panel', { layerPanel: true }],
+  ])('swaps the basemap style with the theme on the %s', async (_name, props) => {
+    const { container, setTheme } = renderMapContent(props);
+    await waitFor(() =>
+      expect(basemapStyles(container)).toEqual(['/basemaps/ancientdata-day.json'])
+    );
+
+    setTheme('night');
+
+    await waitFor(() =>
+      expect(basemapStyles(container)).toEqual(['/basemaps/ancientdata-night.json'])
+    );
+  });
+
+  it('requests the theme DEM style and re-requests it when the theme changes', async () => {
+    vi.mocked(rasterService.getCatalog).mockResolvedValue([
+      buildRasterLayer({ name: 'Test DEM', source: 'ancientdata:dem', category: 'DEM' }),
+    ]);
+    const { container, findByLabelText, setTheme } = renderMapContent({ layerPanel: true });
+
+    fireEvent.click(await findByLabelText('Test DEM'));
+    await waitFor(() => expect(rasterStyles(container)).toBe('dem-elevation-ramp'));
+
+    setTheme('hercules');
+
+    await waitFor(() => expect(rasterStyles(container)).toBe('dem-elevation-ramp-hercules'));
+  });
+
+  it.each<[string, Partial<RasterLayer>]>([
+    ['hillshade', { category: 'DEM', hillshade: true }],
+    ['historical map', { category: 'HISTORICAL_MAP' }],
+  ])('keeps the server default style for a %s layer in any theme', async (_name, overrides) => {
+    vi.mocked(rasterService.getCatalog).mockResolvedValue([buildRasterLayer(overrides)]);
+    const { container, findByLabelText, setTheme } = renderMapContent({ layerPanel: true });
+
+    fireEvent.click(await findByLabelText('Sheet A2'));
+    await waitFor(() => expect(rasterStyles(container)).toBe(''));
+
+    setTheme('night');
+
+    expect(rasterStyles(container)).toBe('');
   });
 });

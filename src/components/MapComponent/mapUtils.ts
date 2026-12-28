@@ -6,14 +6,19 @@ import { setWorkerUrl } from 'maplibre-gl';
 // worker script is silently missing from `dist/assets/` in production.
 import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
-import { LayerConfig } from './layersConfig';
+import { LayerConfig, styleUrlFor } from './layersConfig';
 import { apiBaseUrl } from '../../api/config';
 import { RasterBounds } from '../../types/raster';
+import type { Theme } from '../../theme/useTheme';
 
 setWorkerUrl(maplibreWorkerUrl);
 
-/** Builds a Leaflet tile/vector/WMS layer instance from a `layersConfig` entry. */
-export const buildLayer = (config: LayerConfig): L.Layer => {
+/**
+ * Builds a Leaflet tile/vector/WMS layer instance from a `layersConfig` entry. `theme`, when
+ * given, overrides a vector entry's static `styleUrl` with the matching per-theme basemap style
+ * (E5-3, `styleUrlFor`) - ignored for `tile`/`wms` entries.
+ */
+export const buildLayer = (config: LayerConfig, theme?: Theme): L.Layer => {
   if (config.kind === 'tile') return L.tileLayer(config.url, { attribution: config.attribution });
   if (config.kind === 'vector') {
     // The plugin always disables MapLibre GL's own on-canvas attribution
@@ -21,7 +26,7 @@ export const buildLayer = (config: LayerConfig): L.Layer => {
     // OpenFreeMap's style sources carry no attribution metadata of their
     // own, so without this the map would show no attribution at all.
     return maplibreGL({
-      style: config.styleUrl,
+      style: theme ? styleUrlFor(theme) : config.styleUrl,
       attributionControl: { customAttribution: config.attribution },
     });
   }
@@ -44,11 +49,16 @@ export const buildLayer = (config: LayerConfig): L.Layer => {
  *   beneath it (its elevation counterpart's colour ramp) instead of drawing as
  *   an independent, opaque tile. Requires the hillshade to be listed/ordered
  *   above its elevation sibling (see `RasterCatalogService`'s catalog order).
+ * @param styles GeoServer WMS `styles` param (E5-3, `demStyleFor`) - only meaningful for
+ *   DEM-category, non-hillshade layers. Omitted entirely (not sent as an empty string) when
+ *   not given, so GeoServer falls back to the layer's own server-side default style, matching
+ *   this function's pre-E5-3 behavior for Historical Maps sheets and hillshade siblings.
  */
 export const buildPhysicalLayer = (
   source: string,
   opacity: number,
-  isHillshade = false
+  isHillshade = false,
+  styles?: string
 ): L.TileLayer.WMS => {
   const workspace = source.split(':')[0];
   return L.tileLayer.wms(`${apiBaseUrl}/raster/${workspace}/wms`, {
@@ -62,6 +72,7 @@ export const buildPhysicalLayer = (
     // zoom, which is exactly the RAM/CPU load ADR-012's caching strategy exists to avoid.
     tiled: true,
     className: isHillshade ? 'physical-layer--hillshade' : undefined,
+    ...(styles ? { styles } : {}),
   } as L.WMSOptions);
 };
 

@@ -4,7 +4,8 @@ import L from 'leaflet';
 import { siteTypeEntries } from '../../utils/siteTypesConfig';
 import { roadStyleEntries } from '../../utils/roadTypes';
 import { useActiveDemLayer } from './useActiveDemLayer';
-import { demColorRamp } from './demColorRamp';
+import { demColorRampFor } from './demColorRamp';
+import type { Theme } from '../../theme/useTheme';
 import './MapLegend.css';
 
 interface MapLegendProps {
@@ -18,6 +19,8 @@ interface MapLegendProps {
   showSites?: boolean;
   /** Whether the Roads section renders, mirroring `LayerPanel`'s roads overlay toggle. Defaults to visible so existing callers are unaffected. */
   showRoads?: boolean;
+  /** Picks the elevation ramp matching the DEM style the map requests. */
+  theme?: Theme;
 }
 
 /**
@@ -37,6 +40,7 @@ const MapLegend = ({
   activeDemLayerAttribution = null,
   showSites = true,
   showRoads = true,
+  theme = 'day',
 }: MapLegendProps) => {
   // Starts collapsed on mobile viewports so it doesn't cover most of the screen on open;
   // only seeds the initial value, so a user's own toggle survives later resizes/rotation.
@@ -131,7 +135,7 @@ const MapLegend = ({
         <section className="map-legend__section">
           <h4 className="map-legend__section-title">Elevation</h4>
           <ul className="map-legend__list">
-            {demColorRamp.map((stop) => (
+            {demColorRampFor(theme).map((stop) => (
               <li className="map-legend__row" key={stop.quantity}>
                 <span className="map-legend__color-swatch" style={{ backgroundColor: stop.color }} />
                 <span className="map-legend__label">{stop.label}</span>
