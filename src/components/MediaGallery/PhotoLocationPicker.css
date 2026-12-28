@@ -5,7 +5,7 @@
 .photo-location-picker__hint {
   margin: 0 0 0.5rem;
   font-size: 0.85rem;
-  color: #555;
+  color: var(--muted);
 }
 
 .photo-location-picker__map {
@@ -18,7 +18,7 @@
 .photo-location-picker__coords {
   margin: 0.4rem 0 0;
   font-size: 0.8rem;
-  color: #555;
+  color: var(--muted);
 }
 
 .photo-pin {

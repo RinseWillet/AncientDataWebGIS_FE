@@ -21,8 +21,21 @@
   z-index: var(--z-map);
 }
 
-/* grouped layer control on the SiteInfo / RoadInfo maps; only the opened list is themed, as the
-   closed toggle button is a dark image */
+/* grouped layer control on the SiteInfo / RoadInfo maps. The closed toggle button is a dark image,
+   so it stays white in Day and is recoloured in Night and Hercules */
+:is([data-theme='night'], [data-theme='hercules']) .leaflet-container .leaflet-control-layers {
+  background: var(--card);
+  border: 1px solid var(--rule);
+}
+
+[data-theme='night'] .leaflet-container .leaflet-control-layers-toggle {
+  filter: invert(1) brightness(1.8);
+}
+
+[data-theme='hercules'] .leaflet-container .leaflet-control-layers-toggle {
+  filter: invert(1) sepia(1) saturate(4) hue-rotate(75deg); /* light icon, tinted phosphor green */
+}
+
 .leaflet-container .leaflet-control-layers-expanded {
   background: var(--card);
   color: var(--ink);
@@ -32,6 +45,22 @@
 
 [data-theme='hercules'] .leaflet-container .leaflet-control-layers-expanded {
   font-size: 1.3rem;
+}
+
+/* scale bar and copyright line, which Leaflet draws white; Day keeps that look */
+[data-theme]:not([data-theme='day']) .leaflet-container .leaflet-control-scale-line,
+[data-theme]:not([data-theme='day']) .leaflet-container .leaflet-control-attribution,
+[data-theme]:not([data-theme='day']) .leaflet-container .leaflet-control-attribution a {
+  background: var(--card);
+  color: var(--ink);
+  border-color: var(--ink);
+  text-shadow: none;
+}
+
+[data-theme='hercules'] .leaflet-container .leaflet-control-scale-line,
+[data-theme='hercules'] .leaflet-container .leaflet-control-attribution {
+  font-family: var(--font-display), monospace;
+  font-size: 1.1rem; /* any larger and the copyright line runs over the scale on phones */
 }
 
 /* floating info card on the map */

@@ -51,14 +51,14 @@
 }
 
 .media-gallery__empty {
-  color: #999;
+  color: var(--muted);
   font-style: italic;
   font-size: 0.95rem;
   padding: 1rem 0;
 }
 
 .media-gallery__error {
-  color: #c33;
+  color: var(--danger-color);
   font-size: 0.95rem;
   padding: 0.5rem 0;
 }
@@ -160,17 +160,18 @@
 
 .media-gallery__badge--pending {
   background: #e6a817;
+  color: #0a0e13;
 }
 
 .media-gallery__badge--hidden {
-  background: #888;
+  background: #595959;
 }
 
 .media-gallery__badge--cover {
   top: auto;
   bottom: 4px;
   left: 4px;
-  background: #2a7ae2;
+  background: #1d5fb8;
 }
 
 /* Admin controls in lightbox */
@@ -191,7 +192,8 @@
 
 /* Edit metadata dialog */
 .media-edit-dialog {
-  background: white;
+  background: var(--card);
+  color: var(--ink);
   border-radius: 8px;
   padding: 1.5rem;
   max-width: 500px;

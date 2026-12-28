@@ -68,7 +68,7 @@
 
 .book-figure figcaption {
   font-size: 1.2rem;
-  color: #666;
+  color: var(--muted);
   margin-top: 0.5rem;
 }
 
