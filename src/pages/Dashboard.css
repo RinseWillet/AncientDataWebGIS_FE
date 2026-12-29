@@ -34,7 +34,7 @@
   margin: 0;
 }
 .dashboard-intro-meta {
-  color: #666;
+  color: var(--muted);
   font-size: 1.2rem !important;
   margin-top: 0.5rem !important;
 }
@@ -73,7 +73,7 @@ section.dashboard-intro {
 .dashboard-loading-text {
   text-align: center;
   padding: 1rem;
-  color: #666;
+  color: var(--muted);
   font-size: 1.4rem;
 }
 /* ── sections layout (mobile-first: single column) ──── */
@@ -113,7 +113,6 @@ section.dashboard-intro {
   margin: 0 0 0.4rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  opacity: 0.9;
   color: white;
   line-height: 1.4;
 }
@@ -123,9 +122,9 @@ section.dashboard-intro {
   margin: 0;
   line-height: 1;
 }
-.kpi-card--sites  { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-.kpi-card--roads  { background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); }
-.kpi-card--length { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+.kpi-card--sites  { background: var(--stat-sites); }
+.kpi-card--roads  { background: var(--stat-roads); }
+.kpi-card--length { background: var(--stat-length); }
 /* ── chart cards ─────────────────────────────────────── */
 .chart-card {
   background: var(--card);
@@ -153,7 +152,7 @@ section.dashboard-intro {
 /* ── no-data / error / empty states ─────────────────── */
 .no-data-message {
   text-align: center;
-  color: #666;
+  color: var(--muted);
   padding: 2rem;
   font-style: italic;
   margin: 0;
@@ -170,12 +169,12 @@ section.dashboard-intro {
   gap: 1rem;
 }
 .dashboard-error h2 {
-  color: #c33;
+  color: var(--danger-color);
   margin: 0;
   font-size: 1.8rem;
 }
 .dashboard-error p {
-  color: #666;
+  color: var(--muted);
   margin: 0;
 }
 .dashboard-error button {
@@ -200,12 +199,12 @@ section.dashboard-intro {
   text-align: center;
 }
 .dashboard-empty h2 {
-  color: #666;
+  color: var(--muted);
   margin: 0 0 0.5rem;
   font-size: 1.8rem;
 }
 .dashboard-empty p {
-  color: #999;
+  color: var(--muted);
   margin: 0;
 }
 /* ── page footer note ────────────────────────────────── */
@@ -214,7 +213,7 @@ section.dashboard-intro {
   padding: 1rem;
   border-top: 1px solid #e0e0e0;
   margin-top: 1.5rem;
-  color: #999;
+  color: var(--muted);
   font-size: 1.2rem;
 }
 .dashboard-footer p {
@@ -456,9 +455,6 @@ section.dashboard-intro {
   background-color: var(--card) !important;
   border-color: var(--rule) !important;
 }
-:is([data-theme='night'], [data-theme='hercules']) :is(.recharts-tooltip-label, .recharts-tooltip-item) {
-  color: var(--ink) !important;
-}
 .recharts-cartesian-axis-tick-value {
   fill: var(--muted);
 }
@@ -474,8 +470,8 @@ section.dashboard-intro {
 [data-theme='hercules'] .recharts-pie-sector path {
   stroke: var(--ink);
 }
-/* Labels and ticks would otherwise take the slice pattern or a grey as their colour. */
-[data-theme='hercules'] :is(.recharts-pie-label-text, .recharts-cartesian-axis-tick-value) {
+/* Ticks would otherwise be a dim grey-green. */
+[data-theme='hercules'] .recharts-cartesian-axis-tick-value {
   fill: var(--ink);
 }
 [data-theme='hercules'] :is(.recharts-cartesian-grid line, .recharts-cartesian-axis line) {
@@ -501,15 +497,18 @@ section.dashboard-intro {
 }
 .recharts-tooltip-label {
   font-weight: 600;
-  color: #333;
 }
+/* !important: recharts colours tooltip items inline with the slice or bar colour */
+.recharts-tooltip-label,
 .recharts-tooltip-item {
-  color: #666;
+  color: var(--ink) !important;
 }
 .recharts-legend {
   padding-top: 1rem !important;
 }
 /* Pie chart labels match bar chart tick font size (fontSize: 12 on axes) */
+/* Ink rather than the slice colour or pattern, which is too faint to read as text. */
 .recharts-pie-label-text {
   font-size: 12px;
+  fill: var(--ink);
 }

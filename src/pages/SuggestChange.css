@@ -31,7 +31,8 @@
   border: 1px solid #ccc;
   border-radius: 5px;
   font-family: var(--project-font-family), sans-serif;
-  background-color: white;
+  background-color: var(--card);
+  color: var(--ink);
 }
 
 .suggest-change .status-success,

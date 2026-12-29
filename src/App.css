@@ -41,9 +41,17 @@ Primary color 4: #B2933F
   --font-color-2: #c9c9c9;
   --font-color-3: #333333;
   --font-color-3-accent: black;
-  --accent-color: #ff2e63;
-  --accent-color-2: #15b58e;
+  /* The accents work as text on light surfaces and as fills under --on-accent, both at 4.5:1. */
+  --accent-color: #b8143f;
+  --accent-color-2: #0a6650;
+  --on-accent: #ffffff;
+  --danger-color: #b00020;
   --shadow-color: rgb(0 0 0 / 30%);
+
+  /* statistics cards on Home and Dashboard; dark enough for white text in every stop */
+  --stat-sites: linear-gradient(135deg, #4c5fd5 0%, #764ba2 100%);
+  --stat-roads: linear-gradient(135deg, #a8329f 0%, #c02c46 100%);
+  --stat-length: linear-gradient(135deg, #1c6fb8 0%, #00707a 100%);
 
   /* layout */
   --header-height: 6rem;
@@ -73,6 +81,14 @@ Primary color 4: #B2933F
   --box-color-2: var(--rule);
 }
 
+/* On dark surfaces the accents must be light, and carry dark text when used as a fill. */
+[data-theme='night'] {
+  --accent-color: #ff5c85;
+  --accent-color-2: #15b58e;
+  --on-accent: var(--paper);
+  --danger-color: #ff8a80;
+}
+
 /* Hercules is monospace throughout, including the text styled with the project font, and
    knows only shades of green. */
 [data-theme='hercules'] {
@@ -81,6 +97,8 @@ Primary color 4: #B2933F
   --font-color-3-accent: var(--g5);
   --accent-color: var(--g4);
   --accent-color-2: var(--g4);
+  --on-accent: var(--g0); /* filled buttons read as inverse video */
+  --danger-color: var(--g4);
 }
 
 /* Browsers don't pass the page font on to buttons and form fields. */
@@ -92,11 +110,6 @@ Primary color 4: #B2933F
   background: var(--g0);
   color: var(--g4);
   border: 1px solid var(--g2);
-}
-
-/* Buttons filled with the accent colour read as inverse video. */
-[data-theme='hercules'] :is(.info-btn, .pagination button, .login-form button, .home-map-preview-cta) {
-  color: var(--g0);
 }
 
 /* The terminal font runs small. */

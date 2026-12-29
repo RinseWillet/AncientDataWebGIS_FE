@@ -37,7 +37,7 @@
     margin-top: 1rem;
     margin-right: 1rem;
     background-color: var(--accent-color-2);
-    color: white;
+    color: var(--on-accent);
     padding: 0.6rem 1.2rem;
     border: none;
     border-radius: 6px;
@@ -55,7 +55,7 @@
 }
 
 .info-btn.delete:hover {
-    background-color: darkred;
+    filter: brightness(1.15);
 }
 
 
@@ -85,7 +85,7 @@
 
 .info-role-note {
     font-size: 1.4rem;
-    color: gray;
+    color: var(--muted);
     margin-top: 1.5rem;
 }
 

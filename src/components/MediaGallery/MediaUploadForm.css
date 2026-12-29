@@ -3,7 +3,7 @@
   padding: 1rem;
   border: 1px solid #ddd;
   border-radius: 6px;
-  background: #fafafa;
+  background: var(--card);
 }
 
 .media-upload__title {

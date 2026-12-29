@@ -126,6 +126,34 @@
   background: rgba(255, 215, 0, 0.4);
 }
 
+/* Hercules: the selected site is a green pin dropping in steps, with a square ring around its tip */
+[data-theme='hercules'] .highlighted-site-icon .marker-pin {
+  background: var(--g4);
+  border-color: var(--g5);
+  box-shadow: 0 0 8px var(--g4);
+  animation-timing-function: steps(4, end);
+}
+
+[data-theme='hercules'] .highlighted-site-icon .marker-pin::after {
+  background: var(--g0);
+}
+
+[data-theme='hercules'] .highlighted-site-icon .pulse {
+  background: transparent;
+  border: none;
+  animation: none;
+}
+
+[data-theme='hercules'] .highlighted-site-icon .pulse::after {
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border: 2px solid var(--g4);
+  border-radius: 0;
+  box-shadow: 0 0 6px var(--g4);
+  animation-timing-function: steps(4, end);
+}
+
 @keyframes pulsate {
   0% {
     transform: scale(0.1, 0.1);
