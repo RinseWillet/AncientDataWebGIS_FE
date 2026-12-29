@@ -8,6 +8,16 @@ interface ModernReferenceListProps {
   fallback?: string;
 }
 
+function safeReferenceUrl(value?: string | null): string | undefined {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
+  } catch {
+    // Keep legacy references readable even if their URL is invalid.
+  }
+}
+
 /**
  * Renders a list of modern bibliographic references, linking each one when a
  * URL is present. Shared by the SiteInfo and RoadInfo detail pages.
@@ -18,10 +28,11 @@ const ModernReferenceList = ({ references, fallback }: ModernReferenceListProps)
   }
   return (
     <ul>
-      {references.map((ref) =>
-        ref.url ? (
+      {references.map((ref) => {
+        const href = safeReferenceUrl(ref.url);
+        return href ? (
           <li key={ref.id}>
-            <a className="reference-listitem__link" href={ref.url}>
+            <a className="reference-listitem__link" href={href}>
               {ref.fullRef}
             </a>
           </li>
@@ -29,8 +40,8 @@ const ModernReferenceList = ({ references, fallback }: ModernReferenceListProps)
           <li key={ref.id} className="reference-listitem__nolink">
             {ref.fullRef}
           </li>
-        )
-      )}
+        );
+      })}
     </ul>
   );
 };

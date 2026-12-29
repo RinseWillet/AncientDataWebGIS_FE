@@ -7,6 +7,7 @@ vi.mock('../../services/MediaService', () => ({
   default: {
     findByTarget: vi.fn(),
     findByTargetAdmin: vi.fn(),
+    loadAdminFile: vi.fn().mockResolvedValue(new Blob()),
     upload: vi.fn(),
     updateMetadata: vi.fn(),
     deleteMedia: vi.fn(),
@@ -74,6 +75,7 @@ describe('MediaGallery', () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
   it('renders images when assets are available', async () => {
     vi.mocked(MediaService.findByTarget).mockResolvedValue(mockAssets);
@@ -141,6 +143,20 @@ describe('MediaGallery', () => {
       expect(MediaService.findByTargetAdmin).toHaveBeenCalledWith('SITE', '42');
     });
     expect(MediaService.findByTarget).not.toHaveBeenCalled();
+  });
+  it('uses an authenticated blob preview for a hidden image and releases it on unmount', async () => {
+    const createObjectURL = vi.fn().mockReturnValue('blob:private-photo');
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal('URL', Object.assign(class extends URL {}, { createObjectURL, revokeObjectURL }));
+    const hidden: MediaAsset = { ...mockAssets[0], visibilityStatus: 'HIDDEN' };
+    vi.mocked(MediaService.findByTargetAdmin).mockResolvedValue([hidden]);
+
+    const { unmount } = render(<MediaGallery targetType="SITE" targetId="42" isAdmin initialMapCenter={CENTER} />);
+
+    expect(await screen.findByAltText('A Roman temple')).toHaveAttribute('src', 'blob:private-photo');
+    expect(MediaService.loadAdminFile).toHaveBeenCalledWith(hidden.id, expect.any(AbortSignal));
+    unmount();
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:private-photo');
   });
   it('shows upload form when isAdmin is true', async () => {
     vi.mocked(MediaService.findByTargetAdmin).mockResolvedValue(mockAssets);

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { MediaAsset } from '../../types/media';
 import MediaService, { type MediaUpdateParams } from '../../services/MediaService';
+import MediaImage from './MediaImage';
 import MediaUploadForm from './MediaUploadForm';
 import PhotoLocationPicker from './PhotoLocationPicker';
 import './MediaGallery.css';
@@ -106,7 +107,8 @@ const MediaGallery = ({ targetType, targetId, isAdmin = false, initialMapCenter,
     e.preventDefault();
     if (!editing) return;
     try {
-      await MediaService.updateMetadata(editing.id, editForm);
+      const updated = await MediaService.updateMetadata(editing.id, editForm);
+      setSelected((previous) => previous?.id === updated.id ? updated : previous);
       setEditing(null);
       await fetchAssets();
     } catch {
@@ -161,7 +163,7 @@ const MediaGallery = ({ targetType, targetId, isAdmin = false, initialMapCenter,
               onClick={() => openLightbox(asset)}
               aria-label={asset.caption ?? `Photo of ${targetType.toLowerCase()} ${targetId}`}
             >
-              <img src={asset.fullUrl} alt={asset.caption ?? ''} loading="lazy" />
+              <MediaImage asset={asset} isAdmin={isAdmin} alt={asset.caption ?? ''} loading="lazy" />
             </button>
             {isAdmin && asset.visibilityStatus !== 'APPROVED' && (
               <span className={`media-gallery__badge media-gallery__badge--${asset.visibilityStatus.toLowerCase()}`}>
@@ -190,9 +192,10 @@ const MediaGallery = ({ targetType, targetId, isAdmin = false, initialMapCenter,
           >
             ×
           </button>
-          <img
+          <MediaImage
             className="media-lightbox__img"
-            src={selected.fullUrl}
+            asset={selected}
+            isAdmin={isAdmin}
             alt={selected.caption ?? ''}
           />
           <div className="media-lightbox__caption">
