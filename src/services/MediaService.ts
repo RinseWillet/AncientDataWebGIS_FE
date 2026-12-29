@@ -48,6 +48,14 @@ const MediaService = {
     return response.data;
   },
 
+  async loadAdminFile(id: number, signal: AbortSignal): Promise<Blob> {
+    const response = await apiClient.get<Blob>(`/media/admin/${id}/file`, {
+      responseType: 'blob',
+      signal,
+    });
+    return response.data;
+  },
+
   async upload(params: MediaUploadParams): Promise<MediaAsset> {
     const formData = new FormData();
     formData.append('file', params.file);
