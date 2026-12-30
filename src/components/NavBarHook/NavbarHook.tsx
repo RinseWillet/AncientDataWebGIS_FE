@@ -1,6 +1,5 @@
-import { useState } from 'react';
-import { NavLink, useNavigate } from 'react-router';
-import { IoClose, IoMenu, IoMoonOutline, IoSunnyOutline } from 'react-icons/io5';
+import { Link, useMatch, useNavigate } from 'react-router';
+import { IoMenu, IoMoonOutline, IoSunnyOutline } from 'react-icons/io5';
 import { useMediaQuery } from 'react-responsive';
 import { logout } from '../../features/authentication/authSlice';
 import { selectAuthUser, selectIsAdmin } from '../../features/authentication/authSelectors';
@@ -9,6 +8,21 @@ import { resetRoads } from '../../features/road/roadSlice';
 import { resetModRefs } from '../../features/modref/modRefSlice';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import type { Theme } from '../../theme/useTheme';
+import NavDropdown from './NavDropdown';
+import Logo from './Logo';
+import {
+  ABOUT_LINK,
+  ADMIN_LINK,
+  ATLAS_LINK,
+  DATA_LINKS,
+  HOME_LINK,
+  LOGIN_LINK,
+  NEWS_LINK,
+  PRIMARY_LINKS,
+  SUGGEST_LINK,
+  type NavItem,
+} from './navLinks';
+import { PHONE_QUERY } from '../../utils/breakpoints';
 import './NavbarHook.css';
 
 interface NavbarHookProps {
@@ -16,17 +30,60 @@ interface NavbarHookProps {
   onToggleNight: () => void;
 }
 
+const HeaderLink = ({ item, className }: { item: NavItem; className: string }) => {
+  const isCurrent = !!useMatch(item.match ?? item.to);
+
+  return (
+    <Link to={item.to} className={className} aria-current={isCurrent ? 'page' : undefined}>
+      {item.label}
+    </Link>
+  );
+};
+
+const menuLinks = (items: NavItem[]) =>
+  items.map((item) => (
+    <li key={item.to}>
+      <HeaderLink item={item} className="header__item" />
+    </li>
+  ));
+
+const ThemeButton = ({
+  theme,
+  onToggleNight,
+  className,
+}: NavbarHookProps & { className: string }) => {
+  const isNight = theme === 'night';
+  const action = isNight ? 'Switch to day theme' : 'Switch to night theme';
+
+  return (
+    <button
+      type="button"
+      className={className}
+      onClick={onToggleNight}
+      aria-pressed={isNight}
+      aria-label={action}
+      title={action}
+    >
+      {isNight ? <IoSunnyOutline aria-hidden="true" /> : <IoMoonOutline aria-hidden="true" />}
+      {isNight ? 'Day' : 'Night'}
+    </button>
+  );
+};
+
+/**
+ * The slim top bar. A phone keeps only the logo, Night and Menu, and on the Atlas just a floating
+ * Menu button, so the map gets the whole screen.
+ */
 const NavbarHook = ({ theme, onToggleNight }: NavbarHookProps) => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const isMobile = useMediaQuery({ maxWidth: '1150px' });
+  const isPhone = useMediaQuery({ query: PHONE_QUERY });
+  const onAtlas = !!useMatch(ATLAS_LINK.match ?? ATLAS_LINK.to);
+  const onData = [useMatch('/datalist/*'), useMatch('/dashboard')].some(Boolean);
+  const isFloating = isPhone && onAtlas;
 
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const user = useAppSelector(selectAuthUser);
   const isAdmin = useAppSelector(selectIsAdmin);
-
-  const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
-  const closeMobileMenu = () => isMobile && setIsMenuOpen(false);
 
   const handleLogout = () => {
     dispatch(logout());
@@ -36,138 +93,69 @@ const NavbarHook = ({ theme, onToggleNight }: NavbarHookProps) => {
     navigate('/login');
   };
 
-  const renderNavLinks = () => {
-    const listClassName = isMobile ? 'nav__list' : 'nav__list__web';
-    const linkClassName = 'nav__link';
-    const buttonClassName = 'nav__cta';
+  const userLinks = [...(user ? [SUGGEST_LINK] : []), ...(isAdmin ? [ADMIN_LINK] : [])];
 
-    return (
-      <ul className={listClassName}>
+  const menu = (
+    <NavDropdown
+      label={
+        <>
+          <IoMenu aria-hidden="true" />
+          Menu
+        </>
+      }
+    >
+      {isPhone && menuLinks([...PRIMARY_LINKS, ...DATA_LINKS])}
+      {menuLinks([HOME_LINK, NEWS_LINK, ABOUT_LINK, ...userLinks])}
+      {isFloating && (
         <li>
-          <NavLink to="/" className={linkClassName} onClick={closeMobileMenu}>
-            Home
-          </NavLink>
+          <ThemeButton theme={theme} onToggleNight={onToggleNight} className="header__item" />
         </li>
-        <li>
-          <NavLink to="/news" className={linkClassName} onClick={closeMobileMenu}>
-            News
-          </NavLink>
-        </li>
-        <li>
-          <NavLink to="/about" className={linkClassName} onClick={closeMobileMenu}>
-            About
-          </NavLink>
-        </li>
-        <li>
-          <NavLink to="/book/01-introduction" className={linkClassName} onClick={closeMobileMenu}>
-            Research
-          </NavLink>
-        </li>
-        <li>
-          <NavLink to="/datalist" className={linkClassName} onClick={closeMobileMenu}>
-            DataList
-          </NavLink>
-        </li>
-        <li>
-          <NavLink to="/dashboard" className={linkClassName} onClick={closeMobileMenu}>
-            Dashboard
-          </NavLink>
-        </li>
-        {user && (
-          <>
-            <li>
-              <NavLink to="/suggestions/new" className={linkClassName} onClick={closeMobileMenu}>
-                Suggest Change
-              </NavLink>
-            </li>
-
-            {isAdmin && (
-              <li>
-                <NavLink to="/admin-panel" className={linkClassName} onClick={closeMobileMenu}>
-                  Admin Panel
-                </NavLink>
-              </li>
-            )}
-          </>
-        )}
-
-        <li>
-          <NavLink to="/atlas" className={`${linkClassName} ${buttonClassName}`} onClick={closeMobileMenu}>
-            To the Map
-          </NavLink>
-        </li>
-
-        {user ? (
-          <>
-            <li>
-              <span className="nav__link welcome-message">Welcome, {user.username}</span>
-            </li>
-
-            <li>
-              <button className="nav__link logout-button" onClick={handleLogout}>
-                Logout
-              </button>
-            </li>
-          </>
-        ) : (
+      )}
+      {user ? (
+        <>
+          <li className="header__note">Signed in as {user.username}</li>
           <li>
-            <NavLink to="/login" className={linkClassName} onClick={closeMobileMenu}>
-              Login
-            </NavLink>
+            <button type="button" className="header__item" onClick={handleLogout}>
+              Logout
+            </button>
           </li>
-        )}
-      </ul>
-    );
-  };
-
-  const isNight = theme === 'night';
+        </>
+      ) : (
+        menuLinks([LOGIN_LINK])
+      )}
+    </NavDropdown>
+  );
 
   return (
-    <header className="header">
-      <nav className="nav container">
-        <NavLink to="/" className="nav__logo" aria-label="Home" />
-
-        <div className="nav__theme-toggle">
-          <button
-            className="nav__theme-btn"
-            onClick={onToggleNight}
-            aria-pressed={isNight}
-            aria-label={isNight ? 'Switch to day theme' : 'Switch to night theme'}
-            title={isNight ? 'Switch to day theme' : 'Switch to night theme'}
-          >
-            {isNight ? <IoSunnyOutline /> : <IoMoonOutline />}
-          </button>
-        </div>
-
-        {isMobile && (
-          <button className="nav__toggle" id="nav-toggle" onClick={toggleMenu} aria-label="Open menu">
-            <IoMenu />
-          </button>
+    <header className={`header${isFloating ? ' header--floating' : ''}`}>
+      <nav className="header__bar" aria-label="Main">
+        {!isFloating && (
+          <Link to="/" className="header__logo">
+            <Logo />
+            AncientData
+          </Link>
         )}
 
-        {isMobile ? (
+        {!isPhone && (
           <>
-            {isMenuOpen && (
-              <div
-                className="nav__backdrop"
-                onClick={() => setIsMenuOpen(false)}
-                aria-hidden="true"
-              />
-            )}
-            <div className={`nav__menu ${isMenuOpen ? 'show-menu' : ''}`} id="nav-menu">
-              {renderNavLinks()}
-              <button className="nav__close" id="nav-close" onClick={toggleMenu} aria-label="Close menu">
-                <IoClose />
-              </button>
+            {PRIMARY_LINKS.map((item) => (
+              <HeaderLink key={item.to} item={item} className="header__pill header__pill--ghost" />
+            ))}
+            <div className="header__data">
+              <NavDropdown label="Data ▾" active={onData}>
+                {menuLinks(DATA_LINKS)}
+              </NavDropdown>
             </div>
           </>
-        ) : (
-          renderNavLinks()
         )}
+
+        {!isFloating && (
+          <ThemeButton theme={theme} onToggleNight={onToggleNight} className="header__pill" />
+        )}
+        {menu}
       </nav>
     </header>
   );
 };
 
 export default NavbarHook;
-

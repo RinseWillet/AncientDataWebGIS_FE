@@ -1,93 +1,80 @@
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import {
+  ABOUT_LINK,
+  DATA_LINKS,
+  NEWS_LINK,
+  PRIMARY_LINKS,
+  SUGGEST_LINK,
+  type NavItem,
+} from '../NavBarHook/navLinks';
 import './Footer.css';
-import yt from '../../assets/youtube.png';
-import linkedin from '../../assets/linkedin.png';
 
 interface FooterProps {
   isHercules: boolean;
   onToggleHercules: () => void;
 }
 
-const Footer = ({ isHercules, onToggleHercules }: FooterProps) => {
-  return (
-    <div className="footer">
-      <div className="sb__footer">
-        <div className="sb__footer-links">
-          <div className="sb__footer-links_div">
-            <h4>Navigation</h4>
-            <Link to="/home">
-              <p>Home</p>
-            </Link>
-            <Link to="/about">
-              <p>About</p>
-            </Link>
-            <Link to="/datalist">
-              <p>DataList</p>
-            </Link>
-            <Link to="/atlas">
-              <p>To the Map</p>
-            </Link>
-          </div>
-          <div className="sb__footer-links_div">
-            <h4>Resources</h4>
-            <a href="https://github.com/RinseWillet" target="_blank" rel="noreferrer">
-              <p>Github</p>
-            </a>
-            <a
-              href="https://archaeologydataservice.ac.uk/archives/view/icrates_lt_2018/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              <p>Inventory of Crafts and Trade in the Roman East (ICRATES)</p>
-            </a>
-            <a href="https://books.ub.uni-heidelberg.de/propylaeum/catalog/book/571" target="_blank" rel="noreferrer">
-              <p>Asia Minor</p>
-            </a>
-          </div>
-          <div className="sb__footer-links_div">
-            <h4>IT Portfolio</h4>
-            <a href="https://rinse-react-redux-myflix-app.web.app/" target="_blank" rel="noreferrer">
-              <p>React study (login Rinse pw cool)</p>
-            </a>
-            <a href="https://rinse-css-art-portfolio.web.app/" target="_blank" rel="noreferrer">
-              <p>Study in CSS art</p>
-            </a>
-            <p>Games (under construction)</p>
-            <button
-              type="button"
-              className="footer__hercules"
-              onClick={onToggleHercules}
-              aria-pressed={isHercules}
-            >
-              Hercules terminal (F9)
-            </button>
-          </div>
-          <div className="sb__footer-links_div">
-            <h4>Social Media</h4>
-            <div className="socialmedia">
-              <a href="https://www.youtube.com/@rinsewillet1934" target="_blank" rel="noreferrer">
-                <p>
-                  <img src={yt} alt="YouTube" />
-                </p>
-              </a>
-              <a href="https://www.linkedin.com/in/rinse-willet-9b520693/" target="_blank" rel="noreferrer">
-                <p>
-                  <img src={linkedin} alt="LinkedIn" />
-                </p>
-              </a>
-            </div>
-          </div>
-        </div>
-        <hr />
-        <div className="sb__footer-below">
-          <div className="sb__footer-copyright">
-            <p>{`©${new Date().getFullYear()} Rinse Willet. All rights reserved.`}</p>
-          </div>
-        </div>
+const ELSEWHERE = [
+  { label: 'GitHub', href: 'https://github.com/RinseWillet' },
+  { label: 'YouTube', href: 'https://www.youtube.com/@rinsewillet1934' },
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/rinse-willet-9b520693/' },
+];
+
+const Column = ({ title, children }: { title: string; children: ReactNode }) => (
+  <div className="footer__column">
+    <h4 className="footer__title">{title}</h4>
+    {children}
+  </div>
+);
+
+const internalLinks = (items: NavItem[]) =>
+  items.map((item) => (
+    <Link key={item.to} to={item.to}>
+      {item.label}
+    </Link>
+  ));
+
+const ExternalLink = ({ label, href }: { label: string; href: string }) => (
+  <a href={href} target="_blank" rel="noreferrer">
+    {label}
+  </a>
+);
+
+const Footer = ({ isHercules, onToggleHercules }: FooterProps) => (
+  <footer className="footer">
+    <div className="footer__inner">
+      <div className="footer__brand">
+        <span className="footer__name">AncientData</span>
+        <span>Built and researched by Rinse Willet.</span>
+        <span>© {new Date().getFullYear()} Rinse Willet</span>
       </div>
+      <Column title="Explore">{internalLinks([...PRIMARY_LINKS, ...DATA_LINKS])}</Column>
+      <Column title="Project">
+        {internalLinks([ABOUT_LINK, NEWS_LINK, SUGGEST_LINK])}
+        <button
+          type="button"
+          className="footer__hercules"
+          onClick={onToggleHercules}
+          aria-pressed={isHercules}
+        >
+          Hercules terminal (F9)
+        </button>
+      </Column>
+      <Column title="Licence">
+        <span>Code: Apache 2.0</span>
+        <ExternalLink
+          label="Data & texts: CC BY 4.0"
+          href="https://creativecommons.org/licenses/by/4.0/"
+        />
+      </Column>
+      <Column title="Elsewhere">
+        {ELSEWHERE.map((link) => (
+          <ExternalLink key={link.href} {...link} />
+        ))}
+      </Column>
     </div>
-  );
-};
+  </footer>
+);
 
 export default Footer;
-

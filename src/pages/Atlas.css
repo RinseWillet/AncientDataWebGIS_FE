@@ -1,3 +1,8 @@
+/* The map runs to the edges of the screen. */
+.pagebox.atlas-page {
+  padding: 0;
+}
+
 .atlas-actions {
   display: flex;
   align-items: center;

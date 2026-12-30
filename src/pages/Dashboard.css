@@ -251,7 +251,13 @@ section.dashboard-intro {
 /* ── large desktop: single-page no-scroll layout ──────── */
 @media screen and (min-width: 1200px) {
   /* Prevent the pagebox from scrolling — all content fits in viewport */
-  .dashboard-pagebox {
+  .App__page:has(> .dashboard-pagebox) {
+    flex: 0 0 100%;
+    min-height: 0;
+  }
+  .App__page > .dashboard-pagebox {
+    flex: 1 1 0;
+    min-height: 0;
     overflow: hidden;
   }
   /* Container: full width, flex column filling pagebox height */
