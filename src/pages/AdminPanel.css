@@ -19,7 +19,7 @@
     margin-top: 2rem;
   }
 
-  .admin-actions button {
+  .admin-panel button {
     padding: 0.8rem 1.6rem;
     margin-right: 1rem;
     background-color: var(--accent-color);
@@ -29,8 +29,13 @@
     cursor: pointer;
   }
 
-  .admin-actions button:hover {
+  .admin-panel button:hover {
     background-color: var(--accent-color-2);
+  }
+
+  .admin-panel button:disabled {
+    opacity: 0.6;
+    cursor: wait;
   }
 
   .backup-panel {
