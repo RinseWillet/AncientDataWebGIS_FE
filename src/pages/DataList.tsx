@@ -119,7 +119,7 @@ const DataList = () => {
   };
 
   return (
-    <div className="pagebox">
+    <div className="pagebox pagebox--fill">
       <div className="typeSwitch">
         <p className={`dataSwitch-label__roads ${dataSwitch ? '' : 'switched'}`}>Roads</p>
         <button

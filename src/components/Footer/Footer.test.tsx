@@ -14,18 +14,29 @@ const renderFooter = (isHercules = false, onToggleHercules = vi.fn()) => {
 
 afterEach(cleanup);
 
-describe('Footer social media', () => {
-  it('links to YouTube and LinkedIn', () => {
+describe('Footer links', () => {
+  it('links to the pages of the site and to the accounts elsewhere', () => {
     renderFooter();
 
-    expect(screen.getByRole('link', { name: 'YouTube' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'LinkedIn' })).toBeInTheDocument();
+    [
+      'Atlas',
+      'Research',
+      'Data list',
+      'Dashboard',
+      'About',
+      'News',
+      'Suggest a change',
+      'Data & texts: CC BY 4.0',
+      'GitHub',
+      'YouTube',
+      'LinkedIn',
+    ].forEach((name) => expect(screen.getByRole('link', { name })).toBeInTheDocument());
   });
 
-  it('no longer links to Instagram', () => {
+  it('no longer links to Instagram or the old portfolio demos', () => {
     renderFooter();
 
-    expect(screen.queryByRole('link', { name: 'Instagram' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Instagram|study/i })).not.toBeInTheDocument();
   });
 });
 

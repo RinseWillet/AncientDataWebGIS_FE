@@ -1,228 +1,164 @@
+/* Slim top bar: paper-coloured, with pill links and two drop-downs */
+
 .header {
+  --bar: var(--paper);
+  --bar-ink: var(--ink);
   position: relative;
-  width: 100%;
-  top: 0;
-  left: 0;
-  background-color: var(--field);
+  grid-row: 1;
   z-index: var(--z-fixed);
+  background: var(--bar);
+  color: var(--bar-ink);
+  border-bottom: 1px solid var(--rule);
 }
 
-/* centres nav content and caps width on large screens */
-.container {
-  max-width: var(--content-max-width, 1400px);
-  margin: 0 auto;
-  width: 100%;
+/* Hercules keeps its menu bar in inverse video. */
+[data-theme='hercules'] .header {
+  --bar: var(--field);
+  --bar-ink: var(--on-field);
 }
 
-.nav {
+.header__bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  position: relative;
+  gap: 0.6rem;
   height: var(--header-height);
-  padding: 0 1rem;
+  padding: 0 1.6rem;
 }
 
-.nav__logo {
-  color: var(--on-field);
-  transition: color 0.4s;
-  font-size: 2rem;
+.header__logo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-right: auto;
+  color: var(--bar-ink);
   font-family: var(--font-display), sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
 }
 
-/* ── theme toggle ─────────────────────────────────────── */
-.nav__theme-toggle {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-left: auto;
-  margin-right: 1rem;
-}
-
-.nav__theme-btn {
-  display: flex;
+.header__pill {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 44px;
+  gap: 0.6rem;
   min-height: 44px;
-  background: none;
-  border: 1px solid var(--on-field);
-  border-radius: var(--radius-s);
-  color: var(--on-field);
+  padding: 0 1.4rem;
+  border: 1.5px solid var(--bar-ink);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--bar-ink);
+  font-family: var(--font-display), sans-serif;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
-  font-size: 1.4rem;
-  transition: background-color 0.2s ease;
 }
 
-.nav__theme-btn:hover,
-.nav__theme-btn[aria-pressed='true'] {
-  background-color: var(--red);
-  border-color: var(--red);
-  color: var(--paper);
+.header__pill--ghost,
+.header__data .header__pill {
+  border-color: transparent;
 }
 
-/* ── mobile drawer ───────────────────────────────────── */
-.nav__menu {
-  position: fixed;
-  top: 0;
-  right: -100%;
-  width: min(75vw, 300px);
-  height: 100vh;
-  background-color: var(--card);
-  padding: calc(var(--header-height) + 1.5rem) 2rem 2rem;
-  transition: right 0.35s ease;
-  z-index: calc(var(--z-fixed) + 10);
-  overflow-y: auto;
-  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.4);
-}
-
-.show-menu {
-  right: 0;
-}
-
-/* semi-transparent backdrop behind open drawer */
-.nav__backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.45);
-  z-index: calc(var(--z-fixed) + 9);
-}
-
-/* ── toggle / close icons ────────────────────────────── */
-.nav__toggle,
-.nav__close {
-  font-size: 2.4rem;
-  color: var(--red);
-  cursor: pointer;
-  background: none;
-  border: none;
-  padding: 0;
-  /* ensure tap target ≥ 44 × 44 px */
-  min-width: 44px;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.nav__close {
-  position: absolute;
-  top: 0.8rem;
-  right: 1rem;
-}
-
-/* ── CTA button (To the Map) ─────────────────────────── */
-.nav__cta {
-  background-color: var(--red);
-  color: var(--paper);
-  border: none;
-  border-radius: var(--radius-s);
-  cursor: pointer;
-  transition: background-color 0.3s ease;
-  padding: 0.75rem 1.5rem;
-}
-
-.nav__cta:hover {
-  background-color: var(--slab-2);
-  color: var(--on-slab-2);
-}
-
-/* .nav__link.active (2 classes) otherwise beats .nav__cta (1 class) and
-   repaints this button's text var(--red) on top of its own var(--red)
-   background when "To the Map" is the active route. */
-.nav__link.active.nav__cta {
-  color: var(--paper);
-}
-
-.nav__link.active.nav__cta:hover {
-  color: var(--on-slab-2);
-}
-
-/* ── mobile list (vertical) ──────────────────────────── */
-.nav__list {
-  display: flex;
-  flex-direction: column;
-  row-gap: 2.5rem;
-}
-
-/* ── desktop list (horizontal) ──────────────────────── */
-.nav__list__web {
-  display: flex;
-  flex-direction: row;
-  column-gap: 2.5rem;
-  align-items: center;
-  list-style-type: none;
-  padding: 0;
-  flex-wrap: wrap;
-}
-
-/* ── link styles ─────────────────────────────────────── */
-.nav__link {
-  color: var(--on-field);
-  font-weight: 500;
-  transition: color 0.4s;
-  font-size: 1.6rem;
-}
-
-/* Marked by an underline: red text is too faint on the header's --field. */
-.nav__link:hover,
-.nav__link.active,
-.logout-button:hover {
+.header__pill:hover {
   text-decoration: underline;
-  text-decoration-color: var(--red);
-  text-decoration-thickness: 3px;
   text-underline-offset: 4px;
 }
 
-.nav__link.nav__cta {
-  text-decoration: none;
+.header .header__pill[aria-current='page'],
+.header .header__pill--active {
+  border-color: var(--bar-ink);
+  background: var(--bar-ink);
+  color: var(--bar);
 }
 
-.welcome-message {
-  font-size: 1.4rem;
-  color: var(--on-field);
-  font-weight: 500;
+.header__dropdown {
+  position: relative;
 }
 
-.logout-button {
-  background: none;
-  border: none;
-  color: var(--on-field);
-  cursor: pointer;
-  font-weight: 500;
-  transition: color 0.3s ease;
-  font-size: 1.6rem;
+.header__panel {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  min-width: 22rem;
+  max-height: calc(100dvh - 8rem);
+  overflow-y: auto;
+  padding: 0.6rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.header__item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
   min-height: 44px;
+  padding: 0 1.2rem;
+  border: none;
+  border-radius: var(--radius-s);
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-display), sans-serif;
+  font-size: var(--fs-small);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
 }
 
-/* ── contrast ────────────────────────────────────────── */
-/* The drawer sits on --card, not on the header's --field, so its text follows the page ink. */
-.nav__menu {
-  --on-field: var(--ink);
+.header__item:hover {
+  background: var(--soft);
+  text-decoration: underline;
 }
 
-/* Hercules' accent and header are the same green, so both swap to inverse video there ... */
-[data-theme='hercules'] .header {
-  --red: var(--g0);
-  --paper: var(--g4);
+.header__item[aria-current='page'] {
+  box-shadow: inset 3px 0 0 var(--red);
+  font-weight: 800;
 }
 
-/* ... except in the black drawer, which keeps the normal pair. */
-[data-theme='hercules'] .nav__menu {
-  --red: var(--g4);
-  --paper: var(--g0);
-  border-left: 3px double var(--g3);
+.header__note {
+  margin-top: 0.6rem;
+  padding: 0.6rem 1.2rem 0;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: var(--fs-small);
 }
 
-/* The map button is accent-filled, so it needs the contrasting text in either place. */
-[data-theme='hercules'] .nav__link.nav__cta {
-  color: var(--paper);
+.header :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 
-/* ── large-screen tweaks ─────────────────────────────── */
-@media screen and (min-width: 1440px) {
-  .nav__list__web {
-    column-gap: 3rem;
-  }
+/* Phone Atlas: only a floating Menu button, clear of the collapsed Layers tab. */
+.header--floating {
+  position: absolute;
+  top: 1rem;
+  left: 5.6rem;
+  border: none;
+  background: none;
 }
 
+.header--floating .header__bar {
+  height: auto;
+  padding: 0;
+}
+
+.header--floating .header__pill {
+  border-color: var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.header--floating .header__panel {
+  right: auto;
+  left: 0;
+}
+
+/* The open layer panel covers that corner. */
+.App:has(.layer-panel:not(.layer-panel--collapsed)) .header--floating {
+  display: none;
+}

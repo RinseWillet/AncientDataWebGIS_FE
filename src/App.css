@@ -54,13 +54,13 @@ Primary color 4: #B2933F
   --stat-length: linear-gradient(135deg, #1c6fb8 0%, #00707a 100%);
 
   /* layout */
-  --header-height: 6rem;
+  --header-height: 5.6rem;
   --content-max-width: 1400px;
 
   /* font */
   --font-semi-bold: 400;
   --font-bold: 800;
-  --project-font-family: "Century Gothic", CenturyGothic, AppleGothic, sans-serif;
+  --project-font-family: var(--font-display);
 
   /* z-index layers */
   --z-tooltip: 10;
@@ -89,10 +89,8 @@ Primary color 4: #B2933F
   --danger-color: #ff8a80;
 }
 
-/* Hercules is monospace throughout, including the text styled with the project font, and
-   knows only shades of green. */
+/* Hercules knows only shades of green. */
 [data-theme='hercules'] {
-  --project-font-family: var(--font-display);
   --background-color-hover: var(--g1);
   --font-color-3-accent: var(--g5);
   --accent-color: var(--g4);
@@ -127,7 +125,6 @@ body {
   box-sizing: inherit;
   background: var(--paper);
   color: var(--ink);
-  padding: 0.5rem;
   font-family: var(--font-display), sans-serif;
   font-size: 1.8rem;
   display: flex;
@@ -147,27 +144,51 @@ body {
   flex: 1;
   min-height: 0;
 
-  /* own layout: three explicit rows — header | content | footer */
+  /* own layout: header row | scrolling row with the page and its footer */
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto minmax(0, 1fr);
+  position: relative;
   overflow: hidden;
 }
 
-/* pagebox sits in the 1fr grid row of .App — always fills the exact
-   space between header and footer regardless of content length.
-   min-height: 0 overrides the grid-item default of min-height: auto
-   so tall content (About blockquote, Dashboard charts) scrolls here
-   instead of overflowing and pushing the footer down. */
-.pagebox {
+.App__scroll {
+  grid-row: 2;
   min-height: 0;
-  padding: 0.5rem;
-  margin-top: 0.5rem;
-  background-color: var(--card);
-  color: var(--ink);
   overflow: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* At least the space left by a short footer; grows with its content. */
+.App__page {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.pagebox {
+  padding: 0.5rem;
+  background-color: var(--paper);
+  color: var(--ink);
   font-size: 1.8rem;
   display: flex;
   flex-direction: column;
+}
+
+.App__page > .pagebox {
+  flex: 1 0 auto;
+}
+
+/* Pages that fill exactly the screen and scroll inside: the map and the data table. */
+.App__page:has(> .pagebox--fill) {
+  flex: 0 0 100%;
+  min-height: 0;
+}
+
+.App__page > .pagebox--fill {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
 }
 
 ul {
@@ -184,7 +205,7 @@ h1 {
   font-family: var(--project-font-family), sans-serif;
   font-style: normal;
   font-variant: normal;
-  font-weight: 400;
+  font-weight: 800;
   line-height: 2.3rem;
 }
 
@@ -273,6 +294,13 @@ pre {
   color: var(--paper);
 }
 
+/* On a phone the footer only shows after scrolling, also below short pages. */
+@media screen and (max-width: 600px) {
+  .App__page {
+    min-height: 100%;
+  }
+}
+
 /* ── touch / tap targets ─────────────────────────────── */
 button, [role="button"] {
   min-height: 44px;
@@ -317,9 +345,5 @@ button, [role="button"] {
 @media screen and (min-width: 2560px) {
   html {
     font-size: 75%; /* 12px base instead of 10px */
-  }
-
-  :root {
-    --header-height: 7rem;
   }
 }

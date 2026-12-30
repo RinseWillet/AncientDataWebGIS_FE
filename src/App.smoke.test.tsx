@@ -15,7 +15,7 @@ describe('App smoke test', () => {
       </Provider>
     );
 
-    expect((await screen.findAllByRole('link', { name: 'Home' })).length).toBeGreaterThan(0);
+    expect((await screen.findAllByRole('link', { name: 'AncientData' })).length).toBeGreaterThan(0);
   });
 });
 

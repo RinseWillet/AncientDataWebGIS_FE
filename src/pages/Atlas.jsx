@@ -27,7 +27,7 @@ const Atlas = () => {
 
   if (id === undefined) {
     return (
-      <div className="pagebox">
+      <div className="pagebox pagebox--fill atlas-page">
         <MapComponent focusItem={lastQuery} adjustMapHeight={false} layerPanel />
       </div>
     );
@@ -37,7 +37,7 @@ const Atlas = () => {
     //this catches incompatible params
     if (!(queryData.includes('road_') || queryData.includes('site_'))) {
       return (
-        <div className="pagebox">
+        <div className="pagebox pagebox--fill atlas-page">
           <MapComponent queryItem="" adjustMapHeight={false} layerPanel />
         </div>
       );
@@ -69,7 +69,7 @@ const Atlas = () => {
     };
 
     return (
-      <div className="pagebox">
+      <div className="pagebox pagebox--fill atlas-page">
         <MapComponent queryItem={query} adjustMapHeight={false} layerPanel />
         <div className="atlas-actions">
           <button className="back-btn" onClick={backButtonHandler}>
